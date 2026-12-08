@@ -26,6 +26,7 @@ export const PERMISOS_ADMIN = [
   'bitacora.ver',
   'grupos.gestionar',
   'ofrendas.ver_todas',
+  'ofrendas.recibir',
   'ofrendas.iglesia_capturar',
   'ofrendas.iglesia_avalar',
   'ofrendas.catalogo',

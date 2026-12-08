@@ -9,6 +9,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from django.db.models import Count, Q, Sum
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from apps.core import config
@@ -83,13 +84,13 @@ def _grupo(user, grupo, hoy: date, visibles_peticiones) -> dict:
         of = Ofrenda.objects.filter(reunion__grupo=grupo)
         datos["ofrendas"] = {
             "avalado_30_dias": str(
-                of.filter(estado="avalada", reunion__fecha__gte=hace_30).aggregate(t=Sum("monto"))[
-                    "t"
-                ]
+                of.filter(
+                    estado__in=["avalada", "diferencia"], reunion__fecha__gte=hace_30
+                ).aggregate(t=Sum(Coalesce("monto_recibido", "monto")))["t"]
                 or Decimal("0")
             ),
-            "pendientes": of.filter(estado="pendiente").count(),
-            "con_diferencia": of.filter(estado="diferencia").count(),
+            "pendientes": of.filter(estado__in=["pendiente", "firmada"]).count(),
+            "con_diferencia": of.filter(estado="diferencia", reunion__fecha__gte=hace_30).count(),
         }
     if visibles_peticiones is not None:
         datos["peticiones_activas"] = visibles_peticiones.filter(

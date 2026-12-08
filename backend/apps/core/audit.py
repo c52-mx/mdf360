@@ -1,7 +1,9 @@
 from .models import AuditEvent
 
 # Semáforo de la bitácora: lo que no aparece aquí es informativo (verde).
-ACCIONES_ERROR = frozenset({"auth.locked", "ofrenda.aval_pin_incorrecto"})
+ACCIONES_ERROR = frozenset(
+    {"auth.locked", "ofrenda.aval_pin_incorrecto", "ofrenda_iglesia.aval_pin_incorrecto"}
+)
 ACCIONES_AVISO = frozenset(
     {
         "auth.login_failed",
@@ -12,6 +14,9 @@ ACCIONES_AVISO = frozenset(
         "peticion.purgadas",
         "tablero.eliminado",
         "tablero.purgados",
+        "ofrenda.diferencia",
+        "ofrenda.firma_no_coincide",
+        "ofrenda_iglesia.diferencia",
     }
 )
 

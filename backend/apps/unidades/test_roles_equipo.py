@@ -37,12 +37,12 @@ def test_los_roles_base_de_grupo_replican_lo_que_ya_se_hacia(db):
     }  # fmt: skip
     assert permisos["secretario"] == {
         "ver", "capturar", "estudio", "avisos", "avisos_moderar", "ofrendas_capturar",
-        "peticiones_registrar",
+        "ofrendas_ver", "ofrendas_avalar", "peticiones_registrar",
     }  # fmt: skip
-    assert permisos["tesorero"] == {"ofrendas_ver", "ofrendas_avalar"}
+    assert permisos["tesorero"] == {"ver", "estudio", "ofrendas_ver", "ofrendas_capturar"}
     # Quien participa ve su grupo y el estudio; publicar es un permiso aparte, no viene de fábrica
     assert permisos["asistente"] == permisos["servidor"] == {"ver", "estudio"}
-    assert permisos["anfitrion"] == set()
+    assert permisos["anfitrion"] == {"ver", "estudio"}
 
 
 def test_un_rol_nuevo_de_ministerio_se_crea_y_se_asigna(mundo):  # noqa: F811

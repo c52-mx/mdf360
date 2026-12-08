@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn'
 /** Tabla con desplazamiento horizontal en pantallas angostas. */
 export function Table({ className, ...props }: HTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="overflow-x-auto rounded-card border border-border bg-card">
+    <div className="relative overflow-x-auto rounded-card border border-border bg-card">
       <table className={cn('w-full border-collapse text-left', className)} {...props} />
     </div>
   )

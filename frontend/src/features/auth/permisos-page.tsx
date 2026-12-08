@@ -131,6 +131,10 @@ export function PermisosPage() {
   // Mi nivel es el más alto (número menor) entre mis roles
   const miNivel = Math.min(99, ...lista.filter((r) => user?.roles.includes(r.clave)).map((r) => r.nivel))
   const mios = new Set(user?.permisos ?? [])
+  // El conteo del listado solo incluye lo que la pantalla ofrece marcar
+  const ofrecidos = new Set(
+    (catalogo.data ?? []).flatMap((m) => m.pantallas.flatMap((p) => p.acciones.map((a) => a.codigo))),
+  )
   const error = guardar.error ?? duplicar.error ?? cambiarEstado.error ?? roles.error ?? catalogo.error
 
   if (clave !== null && borrador !== null) {
@@ -327,7 +331,7 @@ export function PermisosPage() {
               </TableCell>
               <TableCell>{r.nivel}</TableCell>
               <TableCell>{r.usuarios}</TableCell>
-              <TableCell>{r.permisos.length}</TableCell>
+              <TableCell>{r.permisos.filter((p) => ofrecidos.has(p)).length}</TableCell>
               <TableCell>
                 <Button
                   size="sm"

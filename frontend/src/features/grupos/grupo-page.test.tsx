@@ -49,6 +49,8 @@ const grupo: GrupoDetalle = {
   puede_administrar: true,
   puede_publicar: true,
   enlace: null,
+  puede_ver_estudio: true,
+  estudio: { id: 1, semana: '2026-10-19', titulo: 'La vid y los pámpanos', pdf_adultos: '/a.pdf', pdf_ninos: null, audio: null },
   datos_extra: {},
   datos_extra_etiquetas: {},
 }
@@ -95,6 +97,14 @@ function montar(datos = grupo, llamadas: { url: string; init?: RequestInit }[] =
 afterEach(() => vi.unstubAllGlobals())
 
 describe('GrupoPage', () => {
+  it('muestra el estudio de la semana antes de los integrantes', async () => {
+    montar()
+    const estudio = await screen.findByText('La vid y los pámpanos')
+    const integrantes = screen.getByText('Integrantes')
+    expect(estudio.compareDocumentPosition(integrantes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'PDF adultos' })).toBeInTheDocument()
+  })
+
   it('muestra sector y casa y, al abrir el historial, lo que ocurrió en cada reunión', async () => {
     montar()
     expect((await screen.findAllByText(/Sector K, Casa 6/)).length).toBeGreaterThan(0)

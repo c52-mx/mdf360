@@ -19,7 +19,7 @@ import {
 } from '@/design-system'
 import { api } from '@/lib/api'
 import { OfrendaIglesiaForm } from './ofrenda-iglesia-form'
-import { AvalForm, dinero, estadoTone, type Ofrenda } from './ofrendas'
+import { AvalForm, CapturaDeHoy, dinero, estadoTone, textoAccion, type Ofrenda } from './ofrendas'
 import { mesCorto, sinFiltros, type FilaResumen, type Filtros, type Resumen, type TiposRespuesta } from './ofrendas-types'
 import { TiposOfrenda } from './tipos-ofrenda'
 import { fechaLarga } from './types'
@@ -31,10 +31,13 @@ const ORIGENES = [
 ]
 const ESTADOS = [
   { value: '', label: 'Todos' },
-  { value: 'pendiente', label: 'Pendiente de aval' },
-  { value: 'avalada', label: 'Avalada' },
+  { value: 'pendiente', label: 'Falta firma o aval' },
+  { value: 'firmada', label: 'Por recibir' },
+  { value: 'avalada', label: 'Recibida o avalada' },
   { value: 'diferencia', label: 'Con diferencia' },
 ]
+
+const movimientos = (n: number) => (n === 1 ? '1 movimiento' : `${n} movimientos`)
 
 function consulta(f: Filtros) {
   const p = new URLSearchParams()
@@ -81,6 +84,9 @@ export function OfrendasPage() {
 
   const cambiar = (campo: keyof Filtros) => (valor: string) => setFiltros((f) => ({ ...f, [campo]: valor }))
   const datos = resumen.data
+  // Se recuerdan mientras llega la respuesta de un filtro nuevo, para que el campo no parpadee
+  const [grupos, setGrupos] = useState<NonNullable<Resumen['grupos']>>([])
+  if (datos?.grupos && datos.grupos.length !== grupos.length) setGrupos(datos.grupos)
   const hayFiltros = Object.values(filtros).some(Boolean)
 
   const columnas: DataColumn<FilaResumen>[] = [
@@ -107,6 +113,15 @@ export function OfrendasPage() {
   ]
 
   const columnasPendientes: DataColumn<Ofrenda>[] = [
+    {
+      clave: 'acciones',
+      titulo: 'Acciones',
+      celda: (o) => (
+        <Button size="sm" onClick={() => setAvalando(o)}>
+          {o.estado === 'diferencia' && o.accion === 'recibir' ? 'Volver a contar' : textoAccion[o.accion ?? 'avalar'].boton}
+        </Button>
+      ),
+    },
     { clave: 'fecha', titulo: 'Fecha', orden: (o) => o.fecha, celda: (o) => fechaLarga(o.fecha) },
     { clave: 'origen', titulo: 'De dónde viene', orden: (o) => o.grupo, celda: (o) => o.grupo },
     {
@@ -121,15 +136,6 @@ export function OfrendasPage() {
       titulo: 'Estado',
       orden: (o) => o.estado_display,
       celda: (o) => <Badge tone={estadoTone[o.estado]}>{o.estado_display}</Badge>,
-    },
-    {
-      clave: 'acciones',
-      titulo: 'Acciones',
-      celda: (o) => (
-        <Button size="sm" onClick={() => setAvalando(o)}>
-          Contar y avalar
-        </Button>
-      ),
     },
   ]
 
@@ -152,17 +158,19 @@ export function OfrendasPage() {
       />
       {resumen.isError ? <Alert tone="destructive">{resumen.error.message}</Alert> : null}
 
+      <CapturaDeHoy />
+
       {pendientes.data && pendientes.data.length > 0 ? (
         <Card className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
-            <CardTitle>Por avalar</CardTitle>
+            <CardTitle>Te toca contar</CardTitle>
             <CardDescription>Cuenta la ofrenda, escribe tu cifra y confirma con tu PIN.</CardDescription>
           </div>
           {pendientes.data.some((o) => o.estado === 'diferencia') ? (
-            <Alert tone="destructive">Hay ofrendas con diferencia. Revisa la cifra capturada y la contada.</Alert>
+            <Alert tone="destructive">Hay ofrendas con diferencia. Si el error fue del recuento, vuelve a contar.</Alert>
           ) : null}
           <DataTable
-            titulo="Ofrendas por avalar"
+            titulo="Ofrendas por contar"
             columnas={columnasPendientes}
             filas={pendientes.data}
             clave={(o) => `${o.origen ?? 'grupo'}:${o.id}`}
@@ -173,11 +181,19 @@ export function OfrendasPage() {
 
       <Card className="flex flex-col gap-3">
         <CardTitle>Filtros</CardTitle>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Desde" type="date" value={filtros.desde} onChange={(e) => cambiar('desde')(e.target.value)} />
           <Field label="Hasta" type="date" value={filtros.hasta} onChange={(e) => cambiar('hasta')(e.target.value)} />
           <SelectField label="Origen" options={ORIGENES} value={filtros.origen} onChange={(e) => cambiar('origen')(e.target.value)} />
           <SelectField label="Tipo" options={opcionesTipo} value={filtros.tipo} onChange={(e) => cambiar('tipo')(e.target.value)} />
+          {grupos.length > 0 ? (
+            <SelectField
+              label="Grupo"
+              options={[{ value: '', label: 'Todos' }, ...grupos.map((g) => ({ value: String(g.id), label: g.nombre }))]}
+              value={filtros.grupo}
+              onChange={(e) => cambiar('grupo')(e.target.value)}
+            />
+          ) : null}
           <SelectField label="Estado" options={ESTADOS} value={filtros.estado} onChange={(e) => cambiar('estado')(e.target.value)} />
         </div>
         {hayFiltros ? (
@@ -192,9 +208,9 @@ export function OfrendasPage() {
       {datos ? (
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Total titulo="Total" valor={datos.totales.total} nota={`${datos.totales.cantidad} movimientos`} />
-            <Total titulo="Avalado" valor={datos.totales.avalado} />
-            <Total titulo="Por avalar" valor={datos.totales.por_avalar} />
+            <Total titulo="Total" valor={datos.totales.total} nota={movimientos(datos.totales.cantidad)} />
+            <Total titulo="Confirmado" valor={datos.totales.avalado} />
+            <Total titulo="Por confirmar" valor={datos.totales.por_avalar} />
             <Total titulo="Grupos / Iglesia" valor={datos.totales.grupo} nota={`Iglesia: ${dinero(datos.totales.iglesia)}`} />
           </div>
 
@@ -202,6 +218,7 @@ export function OfrendasPage() {
             <CardTitle>Ofrendas por mes</CardTitle>
             <LineChart
               titulo="Ofrendas recibidas por mes"
+              tablaVisible
               formato={(v) => dinero(v)}
               series={[
                 { nombre: 'Grupos', puntos: datos.por_mes.map((m) => ({ etiqueta: mesCorto(m.mes), valor: Number(m.grupo) })) },
@@ -250,7 +267,7 @@ export function OfrendasPage() {
               pie={
                 <TableRow>
                   <TableCell>Total</TableCell>
-                  <TableCell>{datos.totales.cantidad} movimientos</TableCell>
+                  <TableCell>{movimientos(datos.totales.cantidad)}</TableCell>
                   <TableCell />
                   <TableCell className="text-right">{dinero(datos.totales.total)}</TableCell>
                   <TableCell />
@@ -267,7 +284,7 @@ export function OfrendasPage() {
       <Modal
         open={avalando !== null}
         onClose={() => setAvalando(null)}
-        title="Contar y avalar"
+        title={textoAccion[avalando?.accion ?? 'avalar'].titulo}
         description={avalando ? `${avalando.grupo} · ${dinero(avalando.monto)} capturados` : undefined}
       >
         {avalando ? (

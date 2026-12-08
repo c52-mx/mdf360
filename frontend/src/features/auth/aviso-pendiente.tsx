@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
 import { Alert, Button } from '@/design-system'
 import { api } from '@/lib/api'
 
@@ -6,8 +7,11 @@ interface PerfilAviso {
   aviso_pendiente: boolean
 }
 
-/** Cuando cambia el aviso de privacidad, cada persona lo lee y lo acepta de nuevo. */
-export function AvisoPendiente() {
+/**
+ * Quien no ha aceptado el aviso de privacidad vigente lo lee y lo acepta antes de seguir.
+ * Mientras no se sepa (cargando o sin conexión) la aplicación se usa con normalidad.
+ */
+export function AvisoPendiente({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const perfil = useQuery({
     queryKey: ['mi-perfil'],
@@ -21,18 +25,19 @@ export function AvisoPendiente() {
   })
   const aceptar = useMutation({
     mutationFn: () => api('/api/personas/mi-perfil/aceptar-aviso/', { method: 'POST', body: {} }),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['mi-perfil'] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['mi-perfil'] }),
   })
 
-  if (!perfil.data?.aviso_pendiente || !aviso.data) return null
+  if (!perfil.data?.aviso_pendiente) return <>{children}</>
+  if (aviso.isError) return <Alert tone="destructive">{aviso.error.message}</Alert>
+  if (!aviso.data) return <p className="text-muted-foreground">Cargando…</p>
   return (
     <Alert tone="warning">
       <div className="flex flex-col gap-3">
-        <span className="font-bold">Actualizamos el aviso de privacidad. Léelo y acéptalo para continuar.</span>
-        <details>
-          <summary className="cursor-pointer font-semibold">Leer el aviso (versión {aviso.data.version})</summary>
-          <p className="mt-2 whitespace-pre-line">{aviso.data.texto}</p>
-        </details>
+        <h1 className="text-xl">Aviso de privacidad</h1>
+        <span className="font-bold">Para continuar, léelo y acéptalo.</span>
+        <p className="whitespace-pre-line">{aviso.data.texto}</p>
+        <span className="text-sm">Versión {aviso.data.version}</span>
         {aceptar.error ? <span>{aceptar.error.message}</span> : null}
         <div>
           <Button onClick={() => aceptar.mutate()} disabled={aceptar.isPending}>

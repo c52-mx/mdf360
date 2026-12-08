@@ -465,7 +465,9 @@ def test_la_baja_desactiva_el_acceso_y_reactivar_regresa_acceso_y_grupos(api):
     assert login.status_code == 400  # no puede entrar mientras esté de baja
     assert AuditEvent.objects.get(action="persona.baja").detail["acceso_desactivado"] is True
 
-    assert api.post(f"/api/personas/{persona.pk}/reactivar/", {}, format="json").status_code == 200
+    r = api.post(f"/api/personas/{persona.pk}/reactivar/", {}, format="json")
+    assert r.status_code == 200
+    assert r.json()["grupos"] == [norte.nombre]  # la respuesta ya trae el grupo al que regresó
     cuenta.refresh_from_db()
     assert cuenta.is_active is True
     assert GrupoMiembro.objects.get(grupo=norte, persona=persona).activo

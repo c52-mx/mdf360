@@ -75,7 +75,20 @@ def test_el_secretario_captura_y_queda_pendiente(m):
     assert AuditEvent.objects.filter(action="ofrenda.capturada").exists()
 
 
-@pytest.mark.parametrize("quien", ["lider", "sup", "tesorero", "anciano"])
+def test_el_tesorero_cuenta_y_captura(m):
+    hoy = api_de(m["tesorero"]).get("/api/grupos/ofrendas/hoy/").json()
+    assert hoy == {
+        "reuniones": [{"reunion_id": m["reunion"].pk, "grupo": "Conexión Norte"}],
+        "sin_reunion": [],
+    }
+    assert capturar(m, usuario="tesorero").status_code == 201
+    # sin reunión abierta se le dice de qué grupo; quien no captura no recibe nada
+    ajeno = api_de(m["ajeno"]).get("/api/grupos/ofrendas/hoy/").json()
+    assert ajeno == {"reuniones": [], "sin_reunion": ["Conexión Sur"]}
+    assert api_de(m["lider"]).get("/api/grupos/ofrendas/hoy/").json()["reuniones"] == []
+
+
+@pytest.mark.parametrize("quien", ["lider", "sup", "anciano"])
 def test_nadie_mas_captura(m, quien):
     assert capturar(m, usuario=quien).status_code in (403, 404)
 
@@ -89,7 +102,7 @@ def test_el_secretario_solo_captura_hoy(m):
     r = api_de(m["secre"]).post(
         f"/api/grupos/reuniones/{vieja.pk}/ofrendas/", {"monto": "10"}, format="json"
     )
-    assert r.status_code == 404  # tampoco la ve
+    assert r.status_code == 403  # la ve, pero ya no es el día
 
 
 @pytest.mark.parametrize("monto", ["0", "-5", "abc", "2000000"])
@@ -125,7 +138,7 @@ def test_quien_ve_las_ofrendas(m):
     assert api_de(m["ajeno"]).get(url).status_code == 404  # tesorero de otro grupo
 
 
-def test_el_lider_no_modifica_ni_avala(m):
+def test_el_lider_no_corrige_pero_si_puede_firmar(m):
     o = capturar(m).json()["id"]
     lider = api_de(m["lider"])
     assert (
@@ -134,14 +147,8 @@ def test_el_lider_no_modifica_ni_avala(m):
         ).status_code
         == 403
     )
-    assert (
-        lider.post(
-            f"/api/grupos/ofrendas/{o}/aval/",
-            {"monto_contado": "1250", "credential": PIN},
-            format="json",
-        ).status_code
-        == 404
-    )
+    firma = avalar(m, o, "1250", pin=PIN, usuario="lider")
+    assert firma.status_code == 200 and firma.json()["estado"] == "firmada"
 
 
 def test_consultar_ofrendas_queda_en_bitacora(m):
@@ -149,8 +156,8 @@ def test_consultar_ofrendas_queda_en_bitacora(m):
     assert AuditEvent.objects.filter(action="ofrenda.consultada").exists()
 
 
-# ---------- aval ----------
-def avalar(m, oid, contado, pin=FUERTE, usuario="tesorero"):
+# ---------- segunda firma ----------
+def avalar(m, oid, contado, pin=PIN, usuario="lider"):
     return api_de(m[usuario]).post(
         f"/api/grupos/ofrendas/{oid}/aval/",
         {"monto_contado": contado, "credential": pin},
@@ -161,19 +168,19 @@ def avalar(m, oid, contado, pin=FUERTE, usuario="tesorero"):
 def test_aval_que_coincide(m):
     o = capturar(m).json()["id"]
     r = avalar(m, o, "1250.00")
-    assert r.status_code == 200 and r.json()["estado"] == "avalada"
+    assert r.status_code == 200 and r.json()["estado"] == "firmada"
+    assert r.json()["estado_display"] == "Por recibir"
     mov = r.json()["movimientos"][-1]
-    assert mov["tipo"] == "aval" and Decimal(mov["diferencia"]) == 0 and mov["por"] == "Tesorero"
+    assert mov["tipo"] == "aval" and Decimal(mov["diferencia"]) == 0 and mov["por"] == "Líder"
     assert AuditEvent.objects.filter(action="ofrenda.avalada").exists()
 
 
-def test_aval_con_diferencia_registra_la_diferencia(m):
+def test_si_el_segundo_conteo_no_coincide_no_se_firma(m):
     o = capturar(m).json()["id"]
     r = avalar(m, o, "1200")
-    assert r.json()["estado"] == "diferencia"
-    assert Decimal(r.json()["movimientos"][-1]["diferencia"]) == Decimal("-50.00")
-    evento = AuditEvent.objects.get(action="ofrenda.diferencia")
-    assert evento.detail["diferencia"] == "-50.00"
+    assert r.status_code == 400 and r.json()["code"] == "mismatch"
+    assert Ofrenda.objects.get(pk=o).estado == "pendiente"
+    assert AuditEvent.objects.filter(action="ofrenda.firma_no_coincide").exists()
 
 
 def test_aval_exige_el_pin_correcto_y_bloquea(m, settings):
@@ -185,9 +192,9 @@ def test_aval_exige_el_pin_correcto_y_bloquea(m, settings):
     assert Ofrenda.objects.get(pk=o).estado == "pendiente"
 
 
-def test_solo_el_tesorero_del_grupo_avala(m):
+def test_solo_firma_quien_tiene_el_permiso_en_el_grupo(m):
     o = capturar(m).json()["id"]
-    for quien in ("ajeno", "pastor", "secre", "sup"):
+    for quien in ("ajeno", "pastor", "sup", "tesorero"):
         assert avalar(m, o, "1250", usuario=quien).status_code == 404, quien
 
 
@@ -203,7 +210,7 @@ def test_quien_capturo_no_se_avala_a_si_mismo(m):
 
 
 # ---------- corrección ----------
-def test_corregir_exige_motivo_y_pide_nuevo_aval(m):
+def test_corregir_exige_motivo_y_pide_nueva_firma(m):
     o = capturar(m).json()["id"]
     avalar(m, o, "1250")
     api = api_de(m["secre"])
@@ -224,10 +231,10 @@ def test_corregir_exige_motivo_y_pide_nuevo_aval(m):
     tipos = [x["tipo"] for x in r.json()["movimientos"]]
     assert tipos == ["captura", "aval", "correccion"]
     assert AuditEvent.objects.filter(action="ofrenda.corregida").exists()
-    assert avalar(m, o, "1300").json()["estado"] == "avalada"
+    assert avalar(m, o, "1300").json()["estado"] == "firmada"
 
 
-# ---------- pendientes del tesorero ----------
+# ---------- pendientes de firma ----------
 def test_pendientes_solo_de_sus_grupos(m):
     a = capturar(m).json()["id"]
     esp = api_de(m["secre"]).post(
@@ -235,10 +242,11 @@ def test_pendientes_solo_de_sus_grupos(m):
         {"tipo": "especial", "concepto": "Retiro", "monto": "300"}, format="json",
     ).json()["id"]  # fmt: skip
     avalar(m, a, "1250")
-    pendientes = api_de(m["tesorero"]).get("/api/grupos/ofrendas/pendientes/").json()
-    assert [p["id"] for p in pendientes] == [esp]
+    assert api_de(m["tesorero"]).get("/api/grupos/ofrendas/pendientes/").json() == []
+    pendientes = api_de(m["lider"]).get("/api/grupos/ofrendas/pendientes/").json()
+    assert [(p["id"], p["accion"]) for p in pendientes] == [(esp, "firmar")]
     assert api_de(m["ajeno"]).get("/api/grupos/ofrendas/pendientes/").json() == []
-    assert api_de(m["lider"]).get("/api/grupos/ofrendas/pendientes/").json() == []
+    assert api_de(m["secre"]).get("/api/grupos/ofrendas/pendientes/").json() == []  # la capturó
 
 
 def test_permiso_de_finanzas_solo_para_el_pastor(db):
@@ -267,43 +275,106 @@ def test_el_lider_no_captura_si_hay_secretario(m):
     assert capturar(m, usuario="lider").status_code in (403, 404)
 
 
-def test_sin_tesorero_avalan_el_pastor_o_el_lider_pero_no_quien_capturo(sin_cargos):
+def test_si_nadie_mas_puede_firmar_firma_el_pastor(sin_cargos):
     o = capturar(sin_cargos, usuario="lider").json()["id"]
     propio = avalar(sin_cargos, o, "1250", pin=PIN, usuario="lider")
     assert propio.status_code == 403 and propio.json()["code"] == "own_capture"
+    pendientes = api_de(sin_cargos["pastor"]).get("/api/grupos/ofrendas/pendientes/").json()
+    assert [(p["id"], p["accion"]) for p in pendientes] == [(o, "firmar")]
     r = avalar(sin_cargos, o, "1250", pin=FUERTE, usuario="pastor")
-    assert r.status_code == 200 and r.json()["estado"] == "avalada"
-    assert r.json()["movimientos"][-1]["motivo"] == "Aval como suplente del Tesorero"
+    assert r.status_code == 200 and r.json()["estado"] == "firmada"
+    assert r.json()["movimientos"][-1]["motivo"] == "Firma como suplente"
     assert AuditEvent.objects.filter(action="ofrenda.avalada", detail__suplencia=True).exists()
 
 
-def test_con_secretario_pero_sin_tesorero_el_lider_avala(m):
-    GrupoMiembro.objects.filter(grupo=m["grupo"], rol="tesorero").update(activo=False)
+def test_con_quien_firme_en_el_grupo_el_pastor_no_firma(m):
     o = capturar(m).json()["id"]
-    r = avalar(m, o, "1250", pin=PIN, usuario="lider")
-    assert r.status_code == 200 and r.json()["estado"] == "avalada"
-    pend = capturar(m, tipo="especial", concepto="Retiro").json()["id"]
-    assert pend in [
-        p["id"] for p in api_de(m["lider"]).get("/api/grupos/ofrendas/pendientes/").json()
-    ]
-
-
-def test_con_tesorero_nadie_mas_avala(m):
-    o = capturar(m).json()["id"]
-    assert avalar(m, o, "1250", pin=PIN, usuario="lider").status_code == 404
     assert avalar(m, o, "1250", pin=FUERTE, usuario="pastor").status_code == 404
+
+
+# ---------- recepción en la iglesia ----------
+def recibir(m, oid, contado, usuario="pastor", pin=FUERTE, **extra):
+    return api_de(m[usuario]).post(
+        f"/api/grupos/ofrendas/{oid}/recepcion/",
+        {"monto_contado": contado, "credential": pin, **extra},
+        format="json",
+    )
+
+
+@pytest.fixture
+def firmada(m):
+    oid = capturar(m, usuario="tesorero").json()["id"]
+    assert avalar(m, oid, "1250", pin=PIN, usuario="secre").status_code == 200
+    return oid
+
+
+def test_el_recuento_que_coincide_la_deja_recibida(m, firmada):
+    pend = api_de(m["pastor"]).get("/api/grupos/ofrendas/pendientes/").json()
+    assert [(p["id"], p["accion"]) for p in pend] == [(firmada, "recibir")]
+    r = recibir(m, firmada, "1250")
+    assert r.status_code == 200, r.json()
+    assert r.json()["estado"] == "avalada" and r.json()["estado_display"] == "Recibida"
+    assert r.json()["monto_recibido"] == "1250.00"
+    assert [x["tipo"] for x in r.json()["movimientos"]] == ["captura", "aval", "recepcion"]
+    assert AuditEvent.objects.filter(action="ofrenda.recibida").exists()
+    assert recibir(m, firmada, "1250").status_code == 400  # ya está recibida
+
+
+def test_con_diferencia_queda_la_cifra_del_recuento_y_se_avisa(m, firmada, monkeypatch):
+    avisos = []
+    monkeypatch.setattr("apps.notificaciones.push.notificar", lambda **kw: avisos.append(kw))
+    r = recibir(m, firmada, "1200", observacion="Un billete roto")
+    assert r.json()["estado"] == "diferencia"
+    assert r.json()["monto"] == "1250.00" and r.json()["monto_recibido"] == "1200.00"
+    assert r.json()["movimientos"][-1]["motivo"] == "Faltaron $50.00. Un billete roto"
+    totales = api_de(m["pastor"]).get("/api/grupos/ofrendas/resumen/").json()["totales"]
+    assert totales["total"] == totales["avalado"] == "1200.00"
+    assert {u.nombre for u in avisos[0]["usuarios"]} == {"Líder", "Secretaria", "Tesorero"}
+    assert "$" not in avisos[0]["cuerpo"] and "faltó" in avisos[0]["cuerpo"]
+    # en la bitácora sale en amarillo, no como un evento más
+    amarillos = api_de(m["pastor"]).get("/api/auditoria/?nivel=aviso").json()["results"]
+    assert "ofrenda.diferencia" in [e["accion"] for e in amarillos]
+    # el grupo ya no la corrige; quien recibe puede volver a contar
+    fix = api_de(m["secre"]).patch(
+        f"/api/grupos/ofrendas/{firmada}/", {"monto": "1200", "motivo": "x"}, format="json"
+    )
+    assert fix.status_code == 400
+    assert recibir(m, firmada, "1250").json()["estado"] == "avalada"
+
+
+def test_no_se_recibe_sin_la_segunda_firma(m):
+    oid = capturar(m).json()["id"]
+    r = recibir(m, oid, "1250")
+    assert r.status_code == 400 and "segunda firma" in r.json()["detail"]
+
+
+def test_recibir_exige_permiso_y_pin(m, firmada):
+    for quien in ("lider", "tesorero", "anciano"):
+        assert recibir(m, firmada, "1250", usuario=quien, pin=PIN).status_code == 404, quien
+    r = recibir(m, firmada, "1250", pin="incorrecta-123")
+    assert r.status_code == 400 and r.json()["code"] == "invalid_pin"
+    assert "ofrendas.recibir" in Rol.objects.get(clave="secretaria").permisos
+
+
+def test_quien_firmo_en_el_grupo_no_la_recibe(sin_cargos):
+    oid = capturar(sin_cargos, usuario="lider").json()["id"]
+    avalar(sin_cargos, oid, "1250", pin=FUERTE, usuario="pastor")
+    r = recibir(sin_cargos, oid, "1250")
+    assert r.status_code == 403 and r.json()["code"] == "own_capture"
+    assert api_de(sin_cargos["pastor"]).get("/api/grupos/ofrendas/pendientes/").json() == []
 
 
 # ---------- diferencias visibles ----------
 def test_las_diferencias_se_ven_en_el_grupo_para_quien_consulta(m):
     o = capturar(m).json()["id"]
-    avalar(m, o, "1200")
+    avalar(m, o, "1250")
+    recibir(m, o, "1200")
     for quien in ("lider", "sup", "pastor"):
         grupos = api_de(m[quien]).get("/api/grupos/").json()
         norte = next(g for g in grupos if g["nombre"] == "Conexión Norte")
         assert norte["ofrendas_con_diferencia"] == 1, quien
-    # el Tesorero la ve de inmediato en su pantalla de ofrendas
-    pend = api_de(m["tesorero"]).get("/api/grupos/ofrendas/pendientes/").json()
+    # quien recibe la sigue viendo, por si hay que volver a contar
+    pend = api_de(m["pastor"]).get("/api/grupos/ofrendas/pendientes/").json()
     assert pend[0]["con_diferencia"] is True
     # el Anciano ve el grupo pero no las finanzas
     norte = next(
@@ -426,12 +497,13 @@ def test_un_rol_nuevo_con_el_permiso_captura_y_otro_con_el_permiso_avala(m):
         {"monto_contado": "1250.00", "credential": FUERTE},
         format="json",
     )
-    assert ok.status_code == 200 and ok.json()["estado"] == "avalada"
+    assert ok.status_code == 200 and ok.json()["estado"] == "firmada"
 
 
 def test_quitar_el_permiso_al_secretario_le_quita_la_captura_y_la_suple_el_lider(m):
     _quitar("secretario", "ofrendas_capturar")
-    assert capturar(m, usuario="secre").status_code == 404  # ni ve las ofrendas
+    _quitar("tesorero", "ofrendas_capturar")
+    assert capturar(m, usuario="secre").status_code == 403
     # ya nadie tiene el permiso principal en el grupo: el Líder entra como suplente
     r = capturar(m, usuario="lider")
     assert r.status_code == 201

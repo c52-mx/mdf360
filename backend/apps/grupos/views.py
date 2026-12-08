@@ -14,7 +14,7 @@ from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
 from apps.accounts import equipos
-from apps.accounts.permissions import requiere
+from apps.accounts.permissions import requiere, tiene_permiso
 from apps.core import audit
 from apps.formularios import services as formularios
 
@@ -246,6 +246,19 @@ class DashboardView(APIView):
         return Response(dashboard.construir(request.user))
 
 
+def _estudio_del_grupo(user, grupo) -> dict:
+    """El estudio de esta semana, para quien en este grupo puede verlo."""
+    puede = (
+        "estudio" in access.permisos_en(user, grupo)
+        or tiene_permiso(user, "grupos.material")
+        or tiene_permiso(user, "grupos.ver_todos")
+    )
+    return {
+        "puede_ver_estudio": puede,
+        "estudio": estudio_dict(services.estudio_de(timezone.localdate())) if puede else None,
+    }
+
+
 class GrupoView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -273,6 +286,7 @@ class GrupoView(APIView):
                 "miembros": [miembro_dict(m, equipos.nombres("grupo")) for m in miembros],
                 "reuniones": reuniones,
                 "puede_capturar": access.puede_capturar(request.user, grupo),
+                **_estudio_del_grupo(request.user, grupo),
                 "puede_gestionar": access.puede_gestionar_integrantes(request.user, grupo),
                 "puede_administrar": access.puede_administrar(request.user),
                 "puede_publicar": access.puede_administrar(request.user)

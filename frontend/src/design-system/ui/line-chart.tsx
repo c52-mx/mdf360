@@ -17,6 +17,8 @@ interface LineChartProps {
   unidad?: string
   /** Formato del valor en la tabla de apoyo. */
   formato?: (valor: number) => string
+  /** Muestra las cifras debajo de la gráfica; si no, la tabla solo la leen los lectores de pantalla. */
+  tablaVisible?: boolean
   className?: string
 }
 
@@ -36,7 +38,7 @@ const MARGEN = { izq: 8, der: 8, arr: 10, aba: 10 }
  * Gráfica de líneas para valores que cambian en el tiempo. Las categorías se comparan mejor en
  * barras (ColumnsChart). Incluye una tabla con los valores para quien no ve la gráfica.
  */
-export function LineChart({ titulo, series, unidad = '', formato, className }: LineChartProps) {
+export function LineChart({ titulo, series, unidad = '', formato, tablaVisible, className }: LineChartProps) {
   const etiquetas = series[0]?.puntos.map((p) => p.etiqueta) ?? []
   const valores = series.flatMap((s) => s.puntos.map((p) => p.valor).filter((v): v is number => v !== null))
   const max = Math.max(1, ...valores)
@@ -120,8 +122,18 @@ export function LineChart({ titulo, series, unidad = '', formato, className }: L
               </li>
             ))}
           </ul>
-          <table className="sr-only">
-            <caption>{titulo}</caption>
+          <div className="flex justify-between text-sm text-muted-foreground" aria-hidden>
+            <span>{etiquetas[0]}</span>
+            {etiquetas.length > 1 ? <span>{etiquetas[etiquetas.length - 1]}</span> : null}
+          </div>
+          <table
+            className={
+              tablaVisible
+                ? 'w-full text-right text-sm [&_tbody_tr]:border-t [&_tbody_tr]:border-border [&_td]:py-1 [&_th]:py-1 [&_th:first-child]:text-left'
+                : 'sr-only'
+            }
+          >
+            <caption className="sr-only">{titulo}</caption>
             <thead>
               <tr>
                 <th scope="col">Periodo</th>
@@ -143,10 +155,6 @@ export function LineChart({ titulo, series, unidad = '', formato, className }: L
               ))}
             </tbody>
           </table>
-          <div className="flex justify-between text-sm text-muted-foreground" aria-hidden>
-            <span>{etiquetas[0]}</span>
-            {etiquetas.length > 1 ? <span>{etiquetas[etiquetas.length - 1]}</span> : null}
-          </div>
         </>
       )}
     </figure>

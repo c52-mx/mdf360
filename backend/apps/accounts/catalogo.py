@@ -16,6 +16,8 @@ class Permiso:
     accion: str
     #: Da acceso a información delicada o a decisiones de peso: la pantalla de roles lo marca.
     sensible: bool = False
+    #: Ya sin pantalla que lo use: no se ofrece, pero los roles que lo tienen lo conservan.
+    retirado: bool = False
 
 
 CATALOGO: tuple[Permiso, ...] = (
@@ -44,6 +46,13 @@ CATALOGO: tuple[Permiso, ...] = (
         "Grupos",
         "Ofrendas",
         "Ver las ofrendas de todos los grupos",
+        sensible=True,
+    ),
+    Permiso(
+        "ofrendas.recibir",
+        "Grupos",
+        "Ofrendas",
+        "Recibir las ofrendas de los grupos y volver a contarlas con su PIN",
         sensible=True,
     ),
     Permiso(
@@ -117,9 +126,15 @@ CATALOGO: tuple[Permiso, ...] = (
         "Avisos masivos",
         "Enviar avisos a toda la iglesia",
         sensible=True,
+        retirado=True,
     ),
     Permiso(
-        "avisos.personas", "Avisos", "Avisos masivos", "Enviar avisos a personas", sensible=True
+        "avisos.personas",
+        "Avisos",
+        "Avisos masivos",
+        "Enviar avisos a personas",
+        sensible=True,
+        retirado=True,
     ),
     Permiso(
         "muro.publicar",
@@ -158,6 +173,8 @@ def agrupado() -> list[dict]:
     """El catálogo como módulo › pantalla › acciones, en el orden en que se declaró."""
     modulos: dict[str, dict[str, list[dict]]] = {}
     for p in CATALOGO:
+        if p.retirado:
+            continue
         modulos.setdefault(p.modulo, {}).setdefault(p.pantalla, []).append(
             {"codigo": p.codigo, "accion": p.accion, "sensible": p.sensible}
         )
@@ -187,9 +204,9 @@ CATALOGO_EQUIPO: dict[str, tuple[Permiso, ...]] = {
         Permiso("capturar", "Grupo", "Asistencia", "Capturar la asistencia (el mismo día)"),
         Permiso("corregir", "Grupo", "Asistencia", "Corregir la asistencia de cualquier día"),
         Permiso("estudio", "Grupo", "Estudio semanal", "Ver el estudio de la semana"),
-        Permiso("avisos", "Grupo", "Tablero", "Publicar avisos en el tablero del grupo"),
+        Permiso("avisos", "Grupo", "Muro", "Publicar en el muro del grupo"),
         Permiso(
-            "avisos_moderar", "Grupo", "Tablero", "Fijar y quitar los avisos de otras personas"
+            "avisos_moderar", "Grupo", "Muro", "Fijar y quitar publicaciones de otras personas"
         ),
         Permiso(
             "ofrendas_ver",
@@ -209,14 +226,14 @@ CATALOGO_EQUIPO: dict[str, tuple[Permiso, ...]] = {
             "ofrendas_avalar",
             "Grupo",
             "Ofrendas",
-            "Avalar la ofrenda contada, con su PIN",
+            "Firmar la ofrenda contada (segunda firma), con su PIN",
             sensible=True,
         ),
         Permiso(
             "ofrendas_avalar_suplente",
             "Grupo",
             "Ofrendas",
-            "Avalar la ofrenda si el grupo no tiene quien la avale",
+            "Firmar la ofrenda si el grupo no tiene quien la firme",
             sensible=True,
         ),
         Permiso(
@@ -238,7 +255,7 @@ CATALOGO_EQUIPO: dict[str, tuple[Permiso, ...]] = {
         Permiso(
             "integrantes", "Ministerio", "Su ministerio", "Agregar, cambiar y quitar servidores"
         ),
-        Permiso("avisos", "Ministerio", "Tablero", "Publicar avisos en el tablero del ministerio"),
+        Permiso("avisos", "Ministerio", "Muro", "Publicar en el muro del ministerio"),
         Permiso(
             "peticiones_registrar",
             "Ministerio",
@@ -271,7 +288,7 @@ def agrupado_equipo(ambito: str) -> list[dict]:
 _LIDER_GRUPO = (
     "avisos", "avisos_moderar", "corregir", "capturar", "estudio", "historial", "integrantes",
     "ver",
-    "ofrendas_ver", "ofrendas_capturar_suplente", "ofrendas_avalar_suplente",
+    "ofrendas_ver", "ofrendas_capturar_suplente", "ofrendas_avalar", "ofrendas_avalar_suplente",
     "peticiones_registrar", "peticiones_ver",
 )  # fmt: skip
 # Lo mínimo para participar: ver su grupo y el estudio de la semana. Publicar es un permiso aparte.
@@ -305,15 +322,17 @@ BASE_EQUIPO: dict[str, tuple[tuple[str, str, str, tuple[str, ...]], ...]] = {
                 "avisos",
                 "avisos_moderar",
                 "ofrendas_capturar",
+                "ofrendas_ver",
+                "ofrendas_avalar",
                 "peticiones_registrar",
             ),  # fmt: skip
         ),
-        ("anfitrion", "Anfitrión", "Abre su casa para la reunión.", ()),
+        ("anfitrion", "Anfitrión", "Abre su casa para la reunión.", _BASICO_GRUPO),
         (
             "tesorero",
             "Tesorero",
-            "Cuida las ofrendas del grupo.",
-            ("ofrendas_ver", "ofrendas_avalar"),
+            "Cuenta las ofrendas del grupo.",
+            (*_BASICO_GRUPO, "ofrendas_ver", "ofrendas_capturar"),
         ),
         ("servidor", "Servidor", "Sirve en el grupo.", _BASICO_GRUPO),
         ("asistente", "Asistente", "Participa en el grupo.", _BASICO_GRUPO),

@@ -10,6 +10,22 @@ export class ApiError extends Error {
   }
 }
 
+const CAMPOS: Record<string, string> = { credential: 'PIN', monto_contado: 'Cantidad contada' }
+
+/** El servidor responde con `detail` o, si falla la validación, con los mensajes de cada campo. */
+function mensajeDeError(data: Record<string, unknown>, status: number, porOmision: string): string {
+  if (typeof data.detail === 'string') return data.detail
+  if (status !== 400) return porOmision
+  const mensajes = Object.entries(data).flatMap(([campo, valor]) => {
+    const textos = [valor].flat().filter((v): v is string => typeof v === 'string')
+    if (campo === 'code' || textos.length === 0) return []
+    if (campo === 'non_field_errors') return textos
+    const nombre = CAMPOS[campo] ?? campo.charAt(0).toUpperCase() + campo.slice(1).replaceAll('_', ' ')
+    return [`${nombre}: ${textos.join(' ')}`]
+  })
+  return mensajes.length > 0 ? mensajes.join(' ') : porOmision
+}
+
 function readCookie(name: string): string | null {
   const match = document.cookie.split('; ').find((c) => c.startsWith(`${name}=`))
   return match ? decodeURIComponent(match.split('=')[1]) : null
@@ -44,7 +60,7 @@ export async function api<T>(path: string, { method = 'GET', body }: Options = {
   const data = (await res.json().catch(() => ({}))) as { detail?: string; code?: string }
   if (!res.ok) {
     throw new ApiError(
-      data.detail ?? 'Ocurrió un error. Intenta de nuevo.',
+      mensajeDeError(data as Record<string, unknown>, res.status, 'Ocurrió un error. Intenta de nuevo.'),
       res.status,
       data.code,
       data as Record<string, unknown>,
@@ -66,7 +82,7 @@ export async function apiUpload<T>(path: string, field: string, file: File): Pro
   const data = (await res.json().catch(() => ({}))) as { detail?: string; code?: string }
   if (!res.ok) {
     throw new ApiError(
-      data.detail ?? 'No se pudo subir el archivo.',
+      mensajeDeError(data as Record<string, unknown>, res.status, 'No se pudo subir el archivo.'),
       res.status,
       data.code,
       data as Record<string, unknown>,
@@ -86,7 +102,7 @@ export async function apiForm<T>(path: string, form: FormData): Promise<T> {
   const data = (await res.json().catch(() => ({}))) as { detail?: string; code?: string }
   if (!res.ok) {
     throw new ApiError(
-      data.detail ?? 'No se pudo guardar.',
+      mensajeDeError(data as Record<string, unknown>, res.status, 'No se pudo guardar.'),
       res.status,
       data.code,
       data as Record<string, unknown>,

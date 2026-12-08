@@ -202,7 +202,7 @@ export function AuditoriaPage() {
               </TableBody>
             </Table>
           )}
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <Button variant="outline" disabled={!lista.data.previous} onClick={() => setPage((n) => n - 1)}>
               Anterior
             </Button>

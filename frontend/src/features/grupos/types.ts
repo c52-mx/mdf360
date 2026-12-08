@@ -55,6 +55,9 @@ export interface GrupoDetalle extends GrupoResumen {
   datos_extra_etiquetas: Record<string, string>
   /** Ruta del enlace de ingreso (solo para quien gestiona el grupo). */
   enlace: string | null
+  puede_ver_estudio: boolean
+  /** El de esta semana; null si aún no se publica. */
+  estudio: Estudio | null
 }
 
 export interface Estudio {

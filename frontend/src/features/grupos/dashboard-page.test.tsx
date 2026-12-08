@@ -69,17 +69,17 @@ describe('ResumenGrupos', () => {
     expect(screen.getByText('1 con diferencia')).toBeInTheDocument()
     // el grupo sin finanzas visibles ni asistencia no muestra montos y dice «Sin datos»
     expect(screen.getByText('Sin datos')).toBeInTheDocument()
-    expect(screen.getAllByText(/Avalado en 30 días/)).toHaveLength(1)
+    expect(screen.getAllByText(/Confirmado en 30 días/)).toHaveLength(1)
     expect(screen.getByRole('list', { name: 'Asistencia por semana (todos tus grupos)' })).toBeInTheDocument()
   })
 
-  it('dice que todo está en orden cuando no hay avisos', async () => {
+  it('dice que todo está en orden cuando no hay alertas', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(() => json(200, { ...datos, alertas: [], resumen: { ...datos.resumen, alertas: 0 } })),
     )
     montar()
-    expect(await screen.findByText('Todo en orden: no hay avisos pendientes.')).toBeInTheDocument()
+    expect(await screen.findByText('Todo en orden: no hay alertas.')).toBeInTheDocument()
   })
 
   it('avisa si no hay grupos que supervisar', async () => {

@@ -232,6 +232,10 @@ class PersonaViewSet(viewsets.ModelViewSet):
             return _error("invalid_level", _validation_detail(exc))
         return Response(PersonaDetailSerializer(persona).data)
 
+    def _ficha_actual(self):
+        """Relee la persona: sus grupos venían precargados desde antes del movimiento."""
+        return Response(PersonaDetailSerializer(self.get_object()).data)
+
     @action(detail=True, methods=["post"])
     def baja(self, request, pk=None):
         persona = self.get_object()
@@ -245,7 +249,7 @@ class PersonaViewSet(viewsets.ModelViewSet):
             )
         except DjangoValidationError as exc:
             return _error("invalid_baja", _validation_detail(exc))
-        return Response(PersonaDetailSerializer(persona).data)
+        return self._ficha_actual()
 
     @action(detail=True, methods=["post"])
     def traslado(self, request, pk=None):
@@ -258,7 +262,7 @@ class PersonaViewSet(viewsets.ModelViewSet):
             services.trasladar(persona, actor=request.user, request=request, **data.validated_data)
         except DjangoValidationError as exc:
             return _error("invalid_traslado", _validation_detail(exc))
-        return Response(PersonaDetailSerializer(persona).data)
+        return self._ficha_actual()
 
     @action(detail=True, methods=["post"])
     def reactivar(self, request, pk=None):
@@ -274,7 +278,7 @@ class PersonaViewSet(viewsets.ModelViewSet):
             )
         except DjangoValidationError as exc:
             return _error("invalid_reactivation", _validation_detail(exc))
-        return Response(PersonaDetailSerializer(persona).data)
+        return self._ficha_actual()
 
     @action(detail=True, methods=["get"])
     def movimientos(self, request, pk=None):

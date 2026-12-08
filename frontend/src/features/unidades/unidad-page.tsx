@@ -245,7 +245,7 @@ export function UnidadPage() {
               : []),
             { id: 'equipo', titulo: 'Equipo', contenido: <div className="flex flex-col gap-6">{equipo}</div> },
             { id: 'muro', titulo: 'Muro', contenido: muro },
-            { id: 'servidor', titulo: 'Vista del servidor', contenido: <ComunidadUnidad unidad={u} /> },
+            { id: 'servidor', titulo: 'Vista del servidor', contenido: <ComunidadUnidad unidad={u} vistaPrevia /> },
           ]}
         />
       )}

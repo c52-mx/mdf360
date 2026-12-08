@@ -24,6 +24,7 @@ PERMISOS = {
     "grupos.gestionar": "Crear y administrar Grupos de Conexión",
     "grupos.material": "Subir el estudio semanal",
     "ofrendas.ver_todas": "Ver las ofrendas de todos los grupos",
+    "ofrendas.recibir": "Recibir las ofrendas de los grupos",
     "ofrendas.iglesia_capturar": "Capturar las ofrendas de la iglesia",
     "ofrendas.iglesia_avalar": "Avalar las ofrendas de la iglesia",
     "ofrendas.catalogo": "Administrar los tipos de ofrenda",

@@ -424,3 +424,38 @@ def test_la_foto_no_se_ve_fuera_de_la_audiencia_y_quien_modera_la_quita(m, setti
     assert api_de(m["pastor"]).delete(f"/api/muro/fotos/{foto}/").status_code == 204
     assert api_de(m["lider"]).get(f"/api/muro/fotos/{foto}/").status_code == 404
     assert AuditEvent.objects.filter(action="muro.foto_quitada").exists()
+
+
+# ---------- moderación con varias audiencias ----------
+def _intenta_moderar(quien, pid):
+    c = api_de(quien)
+    return (
+        c.patch(f"/api/muro/{pid}/", {"fijada": True}, format="json").status_code,
+        c.post(f"/api/muro/{pid}/atender-reportes/").status_code,
+        c.delete(f"/api/muro/{pid}/").status_code,
+    )
+
+
+@pytest.mark.parametrize("amplia", ["iglesia", "segmento"])
+def test_lo_dirigido_a_la_iglesia_no_lo_modera_un_lider_ni_un_encargado(m, amplia):
+    encargado = cuenta("55 0000 0009", "Elena Encargada", "miembro")
+    UnidadMiembro.objects.create(unidad=m["cafe"], persona=encargado.persona, rol="encargado")
+    pid = publicar(
+        m["pastor"], "Aviso general",
+        (amplia, 1), ("grupo", m["norte"].pk), ("unidad", m["cafe"].pk),
+    ).json()["id"]  # fmt: skip
+
+    assert _intenta_moderar(m["lider"], pid) == (403, 403, 403)
+    assert _intenta_moderar(encargado, pid) == (403, 403, 403)
+    publicacion = Publicacion.objects.get(pk=pid)
+    assert not publicacion.eliminada and not publicacion.fijada
+
+
+def test_con_varios_lugares_solo_modera_quien_los_modera_todos(m):
+    dos = publicar(
+        m["pastor"], "Para norte y sur", ("grupo", m["norte"].pk), ("grupo", m["sur"].pk)
+    ).json()["id"]
+    assert _intenta_moderar(m["lider"], dos) == (403, 403, 403)
+
+    GrupoMiembro.objects.create(grupo=m["sur"], persona=m["lider"].persona, rol="lider")
+    assert _intenta_moderar(m["lider"], dos) == (200, 200, 204)

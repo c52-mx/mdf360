@@ -20,7 +20,7 @@ function fecha(iso: string): string {
   })
 }
 
-function Comentarios({ publicacion }: { publicacion: Publicacion }) {
+function Comentarios({ publicacion, vistaPrevia }: { publicacion: Publicacion; vistaPrevia: boolean }) {
   const queryClient = useQueryClient()
   const clave = ['muro', 'comentarios', publicacion.id]
   const [texto, setTexto] = useState('')
@@ -61,7 +61,7 @@ function Comentarios({ publicacion }: { publicacion: Publicacion }) {
               <span className="text-sm text-muted-foreground">{fecha(c.creado_en)}</span>
             </div>
             <p className="whitespace-pre-line">{c.texto}</p>
-            {c.puede_quitar ? (
+            {c.puede_quitar && !vistaPrevia ? (
               <button
                 type="button"
                 onClick={() => quitar.mutate(c.id)}
@@ -94,7 +94,16 @@ function Comentarios({ publicacion }: { publicacion: Publicacion }) {
 }
 
 /** Una publicación del muro: audiencias, texto, reacciones y comentarios. Solo contenido. */
-export function PublicacionCard({ publicacion: p }: { publicacion: Publicacion }) {
+export function PublicacionCard({
+  publicacion,
+  vistaPrevia = false,
+}: {
+  publicacion: Publicacion
+  vistaPrevia?: boolean
+}) {
+  const p = vistaPrevia
+    ? { ...publicacion, puede_editar: false, puede_quitar: false, puede_moderar: false }
+    : publicacion
   const queryClient = useQueryClient()
   const [verComentarios, setVerComentarios] = useState(false)
   const [editando, setEditando] = useState(false)
@@ -202,13 +211,17 @@ export function PublicacionCard({ publicacion: p }: { publicacion: Publicacion }
           className="presionable ml-auto flex h-11 items-center gap-1 rounded-full px-3 text-sm font-semibold text-muted-foreground hover:bg-muted"
         >
           <MessageCircle aria-hidden className="size-5" />
-          {p.comentarios_total > 0 ? `${p.comentarios_total} comentarios` : 'Comentar'}
+          {p.comentarios_total === 0
+            ? 'Comentar'
+            : p.comentarios_total === 1
+              ? '1 comentario'
+              : `${p.comentarios_total} comentarios`}
         </button>
       </div>
       <Acciones publicacion={p} onEditar={() => setEditando(true)} />
       {quitarFoto.error ? <Alert tone="destructive">{quitarFoto.error.message}</Alert> : null}
       {reaccionar.error ? <Alert tone="destructive">{reaccionar.error.message}</Alert> : null}
-      {verComentarios ? <Comentarios publicacion={p} /> : null}
+      {verComentarios ? <Comentarios publicacion={p} vistaPrevia={vistaPrevia} /> : null}
     </Card>
   )
 }

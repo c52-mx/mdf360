@@ -38,7 +38,7 @@ export function EnlaceUnidadCard({ unidadId, nombre, enlace }: { unidadId: numbe
           <div className="rounded-card bg-card p-3 ring-1 ring-border">
             <QRCodeSVG value={url} size={160} role="img" aria-label={`Código QR de ${nombre}`} />
           </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div className="flex min-w-52 flex-1 flex-col gap-3">
             <p className="break-all font-semibold">{url}</p>
             <div className="flex flex-wrap gap-2">
               <Button

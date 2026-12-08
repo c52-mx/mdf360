@@ -15,7 +15,7 @@ import {
   type DataColumn,
 } from '@/design-system'
 import { api } from '@/lib/api'
-import { fotoUrl, nivelLabel, type Nivel, type Pagina, type PersonaResumen } from './types'
+import { fotoUrl, nivelLabel, procedenciaOptions, type Nivel, type Pagina, type PersonaResumen } from './types'
 
 const MAX_PAGINAS = 50
 
@@ -78,9 +78,10 @@ export function PersonasPage() {
   const [activo, setActivo] = useState('true')
   const [grupo, setGrupo] = useState('')
   const [rol, setRol] = useState('')
+  const [procedencia, setProcedencia] = useState('')
 
   const lista = useQuery({
-    queryKey: ['personas', { q, nivel, activo, grupo, rol }],
+    queryKey: ['personas', { q, nivel, activo, grupo, rol, procedencia }],
     queryFn: async () => {
       // La tabla ordena sobre todo el resultado: se piden las páginas del servidor de una vez
       const params = new URLSearchParams({ page_size: '100', activo })
@@ -88,6 +89,7 @@ export function PersonasPage() {
       if (nivel) params.set('nivel', nivel)
       if (grupo) params.set('grupo', grupo)
       if (rol) params.set('rol', rol)
+      if (procedencia) params.set('procedencia', procedencia)
       const todas: PersonaResumen[] = []
       let pagina = 1
       for (;;) {
@@ -149,6 +151,12 @@ export function PersonasPage() {
             { value: 'participante', label: 'Participante' },
             { value: 'edu', label: 'Expediente completo' },
           ]}
+        />
+        <SelectField
+          label="Procedencia"
+          value={procedencia}
+          onChange={(e) => cambiar(() => setProcedencia(e.target.value))}
+          options={[{ value: '', label: 'Todas' }, ...procedenciaOptions]}
         />
         <SelectField
           label="Grupo"
