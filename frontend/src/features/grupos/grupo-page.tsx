@@ -28,6 +28,7 @@ import { PeticionesPanel } from '@/features/peticiones/peticiones-panel'
 import { MuroFeed } from '@/features/muro/muro-feed'
 import { api } from '@/lib/api'
 import { esErrorDeRed } from '@/lib/outbox'
+import { EstudioCard } from './estudio-card'
 import { IngresoCard } from './ingreso-card'
 import { dinero } from './ofrendas'
 import { dias, fechaLarga, SECTORES, type GrupoDetalle } from './types'
@@ -296,11 +297,13 @@ export function GrupoPage() {
       {g.ofrendas_con_diferencia ? (
         <Alert tone="destructive">
           Hay {g.ofrendas_con_diferencia === 1 ? '1 ofrenda' : `${g.ofrendas_con_diferencia} ofrendas`} con
-          diferencia entre lo capturado y lo contado. Revísalas en la reunión correspondiente.
+          diferencia entre lo que capturó el grupo y lo recontado en la iglesia. Revísalas en la reunión correspondiente.
         </Alert>
       ) : null}
 
       <MuroFeed audiencia={{ tipo: 'grupo', id: g.id }} />
+
+      {g.puede_ver_estudio ? <EstudioCard estudio={g.estudio} /> : null}
 
       <Card className="flex flex-col gap-3">
         <CardTitle>Integrantes</CardTitle>

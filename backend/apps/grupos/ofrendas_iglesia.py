@@ -224,7 +224,7 @@ def _filas_de_grupos(user, *, desde, hasta, tipo, grupo, estado) -> list[dict]:
             "origen_display": o.reunion.grupo.nombre,
             "fecha": o.reunion.fecha.isoformat(),
             "tipo": o.tipo_ofrenda.nombre if o.tipo_ofrenda else o.get_tipo_display(),
-            "monto": o.monto,
+            "monto": o.monto_final,
             "estado": o.estado,
             "estado_display": o.get_estado_display(),
             "concepto": o.concepto,
@@ -271,7 +271,16 @@ def resumen(user, *, desde=None, hasta=None, origen="", tipo=None, grupo=None, e
     filas.sort(key=lambda f: (f["fecha"], f["id"]), reverse=True)
 
     total = sum((f["monto"] for f in filas), CERO)
-    avalado = sum((f["monto"] for f in filas if f["estado"] == Ofrenda.Estado.AVALADA), CERO)
+    # En los grupos, una diferencia ya fue recontada al recibirla: su cifra es firme
+    avalado = sum(
+        (
+            f["monto"]
+            for f in filas
+            if f["estado"] == Ofrenda.Estado.AVALADA
+            or (f["origen"] == "grupo" and f["estado"] == Ofrenda.Estado.DIFERENCIA)
+        ),
+        CERO,
+    )
     por_origen: dict[str, Decimal] = defaultdict(Decimal)
     por_tipo: dict[str, Decimal] = defaultdict(Decimal)
     por_mes: dict[str, dict[str, Decimal]] = defaultdict(lambda: defaultdict(Decimal))
@@ -281,6 +290,11 @@ def resumen(user, *, desde=None, hasta=None, origen="", tipo=None, grupo=None, e
         por_mes[f["fecha"][:7]][f["origen"]] += f["monto"]
 
     return {
+        # Para el filtro: los grupos cuyas ofrendas puede ver, tengan o no movimientos
+        "grupos": [
+            {"id": g.pk, "nombre": g.nombre}
+            for g in sorted(_grupos_visibles(user), key=lambda g: g.nombre.lower())
+        ],
         "filas": [{**f, "monto": str(f["monto"])} for f in filas],
         "truncado": len(filas) >= LIMITE_FILAS,
         "totales": {

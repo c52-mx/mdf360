@@ -32,7 +32,8 @@ export function NuevaPublicacion({ audiencia }: { audiencia?: AudienciaFija }) {
           destinos: dirigidas.map(({ tipo, id }) => ({ tipo, id })),
         },
       })
-      // Las fotos se suben una por una a la publicación ya creada
+      // Las fotos se suben una por una a la publicación ya creada. Si alguna falla no es un
+      // error al publicar: se avisa y se limpia el formulario, para no publicar dos veces.
       try {
         for (const foto of fotos) {
           const form = new FormData()
@@ -41,14 +42,10 @@ export function NuevaPublicacion({ audiencia }: { audiencia?: AudienciaFija }) {
           await apiForm(`/api/muro/${creada.id}/fotos/`, form)
         }
       } catch (e) {
-        void queryClient.invalidateQueries({ queryKey: CLAVE_MURO })
-        throw new Error(
-          `La publicación se creó, pero no se pudieron subir todas las fotos: ${
-            e instanceof Error ? e.message : ''
-          }`,
-          { cause: e },
-        )
+        const motivo = e instanceof Error ? e.message : ''
+        return `La publicación ya se publicó, pero faltaron fotos. ${motivo} Para incluirlas, elimínala y vuelve a publicarla.`
       }
+      return null
     },
     onSuccess: () => {
       setTexto('')
@@ -122,9 +119,9 @@ export function NuevaPublicacion({ audiencia }: { audiencia?: AudienciaFija }) {
               multiple
               className="sr-only"
               onChange={(e) => {
-                setFotos((actual) =>
-                  [...actual, ...Array.from(e.target.files ?? [])].slice(0, MAX_FOTOS),
-                )
+                // Copiar antes de limpiar: React puede aplicar el cambio de estado después
+                const nuevas = Array.from(e.target.files ?? [])
+                setFotos((actual) => [...actual, ...nuevas].slice(0, MAX_FOTOS))
                 e.target.value = ''
               }}
             />
@@ -156,6 +153,7 @@ export function NuevaPublicacion({ audiencia }: { audiencia?: AudienciaFija }) {
           ) : null}
         </div>
         {publicar.error ? <Alert tone="destructive">{publicar.error.message}</Alert> : null}
+        {publicar.data ? <Alert tone="warning">{publicar.data}</Alert> : null}
         <Button
           type="submit"
           disabled={

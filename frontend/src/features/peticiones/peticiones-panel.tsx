@@ -14,7 +14,9 @@ import { api } from '@/lib/api'
 import { FormularioDinamico } from './formulario-dinamico'
 import { OrigenBadge } from './origen-badge'
 import {
+  ayudaPersonal,
   quienLee,
+  quienLeePersonal,
   visibilidadOpciones,
   type Formulario,
   type Pagina,
@@ -140,13 +142,14 @@ export function PeticionesPanel({ origenTipo, origenId, referenciaId, puedeRegis
     onSuccess: () => {
       setValores({})
       setConfirmada(true)
-      void queryClient.invalidateQueries({ queryKey: clave })
+      // También la lista y la gráfica de la página de Peticiones
+      void queryClient.invalidateQueries({ queryKey: ['peticiones'] })
     },
   })
   const estado = useMutation({
     mutationFn: ({ id, estado: nuevo }: { id: number; estado: 'activa' | 'atendida' }) =>
       api(`/api/peticiones/${id}/`, { method: 'PATCH', body: { estado: nuevo } }),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: clave }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['peticiones'] }),
   })
 
   const onSubmit = (e: FormEvent) => {
@@ -193,7 +196,7 @@ export function PeticionesPanel({ origenTipo, origenId, referenciaId, puedeRegis
           <SelectField
             label="¿Quién puede verla?"
             value={alcanceActual}
-            hint={opcion?.ayuda}
+            hint={origenTipo === 'persona' ? ayudaPersonal[alcanceActual] : opcion?.ayuda}
             onChange={(e) => setAlcance(e.target.value as Visibilidad)}
             options={visibilidadOpciones
               .filter((o) => !alcances || alcances.includes(o.value))
@@ -209,7 +212,7 @@ export function PeticionesPanel({ origenTipo, origenId, referenciaId, puedeRegis
           <Alert tone="info">
             <span className="block">
               Antes de guardar, confirma que la persona que comparte esta petición está de acuerdo en que
-              la lea {quienLee[alcanceActual]}.{' '}
+              la lea {(origenTipo === 'persona' ? quienLeePersonal : quienLee)[alcanceActual]}.{' '}
               {ocultarNombre && alcanceActual !== 'lideres'
                 ? 'Su nombre solo lo verán los líderes. '
                 : ''}

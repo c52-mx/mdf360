@@ -306,3 +306,14 @@ def test_el_secretario_de_grupo_ve_en_el_resumen_solo_su_grupo(m):
     r = api_de(m["secre_grupo"]).get("/api/grupos/ofrendas/resumen/").json()
     assert r["totales"]["iglesia"] == "0"
     assert {f["origen"] for f in r["filas"]} <= {"grupo"}
+
+
+def test_el_resumen_ofrece_y_aplica_el_filtro_por_grupo(m):
+    _datos_de_resumen(m)
+    api = api_de(m["pastor"])
+    r = api.get("/api/grupos/ofrendas/resumen/").json()
+    assert r["grupos"] == [{"id": m["grupo"].pk, "nombre": "Conexión Norte"}]
+    r = api.get(f"/api/grupos/ofrendas/resumen/?grupo={m['grupo'].pk}").json()
+    assert r["totales"]["total"] == "250.00" and r["totales"]["iglesia"] == "0"
+    # quien no puede ver las ofrendas de un grupo tampoco lo ve en el filtro
+    assert api_de(m["tesorero"]).get("/api/grupos/ofrendas/resumen/").json()["grupos"] == []

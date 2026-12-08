@@ -80,7 +80,7 @@ export function QrEnlacesCard() {
             <div className="rounded-card bg-card p-3 ring-1 ring-border">
               <QRCodeSVG value={url} size={160} role="img" aria-label={`Código QR de ${actual.nombre}`} />
             </div>
-            <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <div className="flex min-w-52 flex-1 flex-col gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-bold">{actual.nombre}</span>
                 <Badge tone={actual.requiere_aprobacion ? 'warning' : 'success'}>

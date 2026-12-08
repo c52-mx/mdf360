@@ -46,6 +46,7 @@ urlpatterns = [
         views_ofrendas.OfrendasReunionView.as_view(),
         name="reunion-ofrendas",
     ),
+    path("ofrendas/hoy/", views_ofrendas.CapturasDeHoyView.as_view(), name="ofrendas-hoy"),
     path(
         "ofrendas/pendientes/",
         views_ofrendas.OfrendasPendientesView.as_view(),
@@ -77,6 +78,11 @@ urlpatterns = [
     ),
     path("ofrendas/<int:oid>/", views_ofrendas.OfrendaView.as_view(), name="ofrenda"),
     path("ofrendas/<int:oid>/aval/", views_ofrendas.AvalView.as_view(), name="ofrenda-aval"),
+    path(
+        "ofrendas/<int:oid>/recepcion/",
+        views_ofrendas.RecepcionView.as_view(),
+        name="ofrenda-recepcion",
+    ),
     path("estudios/", views.EstudiosView.as_view(), name="estudios"),
     path(
         "estudios/<int:pk>/archivo/<str:tipo>/",

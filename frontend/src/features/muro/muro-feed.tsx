@@ -12,7 +12,14 @@ function urlMuro(antes: number | null, filtro: string): string {
 }
 
 /** El muro de la persona: lo dirigido a toda la iglesia, a sus segmentos, grupos y ministerios. */
-export function MuroFeed({ audiencia }: { audiencia?: AudienciaFija }) {
+export function MuroFeed({
+  audiencia,
+  vistaPrevia = false,
+}: {
+  audiencia?: AudienciaFija
+  /** Como lo ve quien no publica ni modera: sin compositor ni herramientas. */
+  vistaPrevia?: boolean
+}) {
   const filtro = audiencia ? `audiencia_tipo=${audiencia.tipo}&audiencia_id=${audiencia.id}` : ''
   const muro = useInfiniteQuery({
     queryKey: audiencia ? [...CLAVE_MURO, audiencia.tipo, audiencia.id] : CLAVE_MURO,
@@ -27,7 +34,7 @@ export function MuroFeed({ audiencia }: { audiencia?: AudienciaFija }) {
   const vacio = muro.isSuccess && publicaciones.length === 0
   return (
     <section aria-label="Muro" className="flex flex-col gap-3">
-      <NuevaPublicacion audiencia={audiencia} />
+      {vistaPrevia ? null : <NuevaPublicacion audiencia={audiencia} />}
       {vacio ? (
         <Card>
           <CardTitle>Tu comunidad</CardTitle>
@@ -39,7 +46,7 @@ export function MuroFeed({ audiencia }: { audiencia?: AudienciaFija }) {
         </Card>
       ) : null}
       {publicaciones.map((p) => (
-        <PublicacionCard key={p.id} publicacion={p} />
+        <PublicacionCard key={p.id} publicacion={p} vistaPrevia={vistaPrevia} />
       ))}
       {muro.hasNextPage ? (
         <Button

@@ -58,7 +58,9 @@ function SelectorEspacio({ espacios, oscuro }: { espacios: EspacioItem[]; oscuro
           to={e.to}
           aria-current={e.activo ? 'page' : undefined}
           className={cn(
-            'presionable flex h-11 shrink-0 items-center rounded-full px-4 text-sm font-medium',
+            'presionable flex h-11 shrink-0 items-center rounded-full text-sm font-medium',
+            // En el celular las pastillas se reparten el ancho; en el menú lateral van apiladas
+            oscuro ? 'px-4' : 'grow justify-center px-2',
             e.activo
               ? 'bg-primary text-primary-foreground'
               : oscuro
@@ -191,8 +193,8 @@ export function AppShell({ nav, espacios, children, userName, onLogout }: AppShe
             <Icono aria-hidden className="size-6" />
             {oculto ? 'Mostrar menú' : 'Ocultar menú'}
           </button>
-          <img src="/logo.png" alt="Mundo de Fe México" className="h-9 w-auto md:hidden" />
-          <div className="flex items-center gap-3">
+          <img src="/logo.png" alt="Mundo de Fe México" className="h-8 w-auto min-w-0 object-contain object-left sm:h-9 md:hidden" />
+          <div className="flex shrink-0 items-center gap-3">
             {userName ? (
               <span className="hidden max-w-48 truncate font-semibold sm:block">{userName}</span>
             ) : null}
@@ -200,7 +202,7 @@ export function AppShell({ nav, espacios, children, userName, onLogout }: AppShe
               <button
                 type="button"
                 onClick={onLogout}
-                className="presionable flex h-11 items-center gap-2 rounded-control px-3 font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="presionable flex h-11 items-center gap-2 whitespace-nowrap rounded-control px-2 font-semibold sm:px-3 text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 <LogOut aria-hidden className="size-5" />
                 Cerrar sesión

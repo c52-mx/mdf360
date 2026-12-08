@@ -372,3 +372,17 @@ def test_la_secretaria_no_asigna_super_usuario_pero_si_secretaria_y_pastor(db):
     assert r.status_code == 403 and r.json()["code"] == "role_not_allowed"
     assert api.post(url, {"roles": ["secretaria"]}, format="json").status_code == 200
     assert api.post(url, {"roles": ["pastor"]}, format="json").status_code == 200
+
+
+def test_los_permisos_retirados_no_se_ofrecen_pero_siguen_existiendo():
+    from . import catalogo
+
+    ofrecidos = {
+        a["codigo"]
+        for modulo in catalogo.agrupado()
+        for pantalla in modulo["pantallas"]
+        for a in pantalla["acciones"]
+    }
+    retirados = {"avisos.iglesia", "avisos.personas"}
+    assert not ofrecidos & retirados
+    assert retirados <= catalogo.codigos()

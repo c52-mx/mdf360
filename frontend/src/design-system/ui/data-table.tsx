@@ -68,7 +68,7 @@ export function DataTable<T>({
 
   return (
     <div
-      className="max-h-[32rem] overflow-auto rounded-card border border-border bg-card"
+      className="relative max-h-[32rem] overflow-auto rounded-card border border-border bg-card"
       role="region"
       aria-label={titulo}
       tabIndex={0}

@@ -30,6 +30,19 @@ export const quienLee: Record<Visibilidad, string> = {
   equipo: 'el equipo de oración de la iglesia, el Líder, el Supervisor y la dirección',
 }
 
+/** Las peticiones personales no pasan por un grupo: las lee solo la dirección (y el equipo). */
+export const ayudaPersonal: Record<Visibilidad, string> = {
+  lideres: 'La ve la dirección de la iglesia (Pastor y Ancianos).',
+  grupo: 'La ve la dirección de la iglesia (Pastor y Ancianos).',
+  equipo: 'La ven también quienes forman el equipo de oración de la iglesia.',
+}
+
+export const quienLeePersonal: Record<Visibilidad, string> = {
+  lideres: 'la dirección de la iglesia (Pastor y Ancianos)',
+  grupo: 'la dirección de la iglesia (Pastor y Ancianos)',
+  equipo: 'el equipo de oración y la dirección de la iglesia',
+}
+
 export interface Formulario {
   version: number
   campos: Campo[]

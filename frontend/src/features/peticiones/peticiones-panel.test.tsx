@@ -154,4 +154,22 @@ describe('PeticionesPanel', () => {
     expect(screen.getByText(/nombre de quien la pide está oculto/)).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Marcar como atendida' })).toHaveLength(1)
   })
+
+  it('en una petición personal dice quién la lee de verdad', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        url.includes('/formulario/')
+          ? json(200, formulario)
+          : json(200, { count: 0, next: null, previous: null, results: [] }),
+      ),
+    )
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <PeticionesPanel origenTipo="persona" origenId={7} puedeRegistrar alcances={['lideres', 'equipo']} />
+      </QueryClientProvider>,
+    )
+    expect(await screen.findByText('La ve la dirección de la iglesia (Pastor y Ancianos).')).toBeInTheDocument()
+    expect(screen.queryByText(/el Líder, el Supervisor/)).toBeNull()
+  })
 })

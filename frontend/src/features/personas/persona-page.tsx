@@ -22,6 +22,7 @@ import {
   SelectField,
   Tabs,
   TextareaField,
+  useToast,
 } from '@/design-system'
 import { useCan } from '@/features/auth/use-auth'
 import { DatosAdicionalesCard } from '@/features/formularios/datos-adicionales-card'
@@ -56,6 +57,7 @@ export function PersonaPage() {
 
 function Ficha({ persona }: { persona: Persona }) {
   const queryClient = useQueryClient()
+  const toast = useToast()
   const [form, setForm] = useState<Form>(persona)
   const [bajaAbierta, setBajaAbierta] = useState(false)
   const [bajaFecha, setBajaFecha] = useState(hoy())
@@ -129,7 +131,11 @@ function Ficha({ persona }: { persona: Persona }) {
         })),
       })
     },
-    onSuccess: refrescar,
+    // Al guardar, la ficha se vuelve a montar: el aviso vive fuera de ella para no perderse.
+    onSuccess: (actualizada) => {
+      toast.mostrar('Los cambios se guardaron.')
+      refrescar(actualizada)
+    },
   })
 
   const subirFoto = useMutation({
@@ -428,7 +434,6 @@ function Ficha({ persona }: { persona: Persona }) {
         }
       />
 
-      {guardar.isSuccess ? <Alert tone="success">Los cambios se guardaron.</Alert> : null}
       {guardar.error ? <Alert tone="destructive">{guardar.error.message}</Alert> : null}
       {errorNivel ? <Alert tone="destructive">{errorNivel.message}</Alert> : null}
       {!persona.activo ? <Alert tone="warning">Esta persona está dada de baja.</Alert> : null}

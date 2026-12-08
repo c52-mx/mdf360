@@ -180,22 +180,25 @@ LIMITE_COMENTARIO = 500
 
 
 def puede_moderar(user, publicacion: Publicacion) -> bool:
-    """Fijar, quitar o atender reportes: `muro.moderar` (iglesia y segmentos) o, en grupos y
-    ministerios, quien modera ese tablero (por omisión, quien publica en él)."""
+    """Fijar, quitar o atender reportes. Con `muro.moderar`, cualquier publicación. Sin él, solo
+    las dirigidas únicamente a grupos y ministerios, y hay que moderar **todos** (por omisión,
+    quien publica en ellos): la acción afecta a todas las audiencias a la vez."""
     if not _activo(user):
         return False
     if tiene_permiso(user, "muro.moderar"):
         return True
-    for a in publicacion.audiencias.all():
-        if a.tipo in (Audiencia.Tipo.IGLESIA, Audiencia.Tipo.SEGMENTO):
-            continue
-        origen = registry.obtener(a.tipo)
-        if origen is None:
-            continue
-        moderador = origen.puede_moderar or origen.puede_publicar
-        if moderador(user, a.ref_id):
-            return True
-    return False
+    audiencias = publicacion.audiencias.all()
+    return bool(audiencias) and all(_modera_lugar(user, a) for a in audiencias)
+
+
+def _modera_lugar(user, audiencia: Audiencia) -> bool:
+    if audiencia.tipo in (Audiencia.Tipo.IGLESIA, Audiencia.Tipo.SEGMENTO):
+        return False
+    origen = registry.obtener(audiencia.tipo)
+    if origen is None:
+        return False
+    moderador = origen.puede_moderar or origen.puede_publicar
+    return moderador(user, audiencia.ref_id)
 
 
 def puede_editar(user, publicacion: Publicacion) -> bool:

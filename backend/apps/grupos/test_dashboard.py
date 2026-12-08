@@ -162,7 +162,7 @@ def test_las_ofrendas_solo_se_ven_si_se_puede_ver_finanzas(m):
     _ofrenda(m, estado="pendiente", monto="50")
     for quien in ("lider", "sup", "pastor"):
         of = dashboard(m[quien])["grupos"][0]["ofrendas"]
-        assert of == {"avalado_30_dias": "500.00", "pendientes": 1, "con_diferencia": 1}, quien
+        assert of == {"avalado_30_dias": "600.00", "pendientes": 1, "con_diferencia": 1}, quien
     assert dashboard(m["anciano"])["grupos"][0]["ofrendas"] is None  # el Anciano no ve finanzas
     assert "ofrenda_con_diferencia" in [a["tipo"] for a in dashboard(m["lider"])["alertas"]]
     assert "ofrenda_con_diferencia" not in [a["tipo"] for a in dashboard(m["anciano"])["alertas"]]

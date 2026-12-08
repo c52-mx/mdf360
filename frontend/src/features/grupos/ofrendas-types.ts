@@ -18,12 +18,13 @@ export interface FilaResumen {
   fecha: string
   tipo: string
   monto: string
-  estado: 'pendiente' | 'avalada' | 'diferencia'
+  estado: 'pendiente' | 'firmada' | 'avalada' | 'diferencia'
   estado_display: string
   concepto: string
 }
 
 export interface Resumen {
+  grupos?: { id: number; nombre: string }[]
   filas: FilaResumen[]
   truncado: boolean
   totales: {
@@ -43,10 +44,11 @@ export interface Filtros {
   hasta: string
   origen: string
   tipo: string
+  grupo: string
   estado: string
 }
 
-export const sinFiltros: Filtros = { desde: '', hasta: '', origen: '', tipo: '', estado: '' }
+export const sinFiltros: Filtros = { desde: '', hasta: '', origen: '', tipo: '', grupo: '', estado: '' }
 
 /** «2026-10» -> «oct 2026» */
 export const mesCorto = (mes: string) =>

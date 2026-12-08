@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ToastProvider } from '@/design-system'
 import { PersonaPage } from './persona-page'
 import type { Movimiento, Persona } from './types'
 
@@ -49,7 +50,10 @@ function montar(llamadas: { url: string; init?: RequestInit }[] = []) {
       if (url.includes('/csrf/')) return json(200, { csrfToken: 'x' })
       if (init?.method === 'POST') {
         llamadas.push({ url, init })
-        return json(200, { ...persona, activo: false })
+        return json(200, { ...persona, activo: false, actualizado_en: '2026-10-28T10:00:00Z' })
+      }
+      if (init?.method === 'PATCH') {
+        return json(200, persona)
       }
       if (url.includes('/movimientos/')) return json(200, movimientos)
       if (url.includes('/api/formularios/')) return json(200, { entidad: 'persona', version: 0, campos: [] })
@@ -59,9 +63,11 @@ function montar(llamadas: { url: string; init?: RequestInit }[] = []) {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter initialEntries={['/personas/5']}>
-        <Routes>
-          <Route path="/personas/:id" element={<PersonaPage />} />
-        </Routes>
+        <ToastProvider>
+          <Routes>
+            <Route path="/personas/:id" element={<PersonaPage />} />
+          </Routes>
+        </ToastProvider>
       </MemoryRouter>
     </QueryClientProvider>,
   )
@@ -97,6 +103,15 @@ describe('PersonaPage', () => {
     expect(screen.getByLabelText('Celular / WhatsApp')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('tab', { name: 'Datos personales' }))
     expect(screen.getByLabelText('Nombre')).toHaveValue('Gloria María')
+  })
+
+  it('confirma que se guardó aunque la ficha se vuelva a cargar', async () => {
+    montar()
+    await screen.findByLabelText('Nombre')
+    fireEvent.click(screen.getByRole('button', { name: /Guardar/ }))
+    expect(await screen.findByText('Los cambios se guardaron.')).toBeInTheDocument()
+    expect(await screen.findByText('Esta persona está dada de baja.')).toBeInTheDocument()
+    expect(screen.getByText('Los cambios se guardaron.')).toBeInTheDocument()
   })
 
   it('baja y traslado quedan en la zona de riesgo', async () => {

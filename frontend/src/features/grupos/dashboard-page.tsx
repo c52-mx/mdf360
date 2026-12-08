@@ -99,7 +99,7 @@ export function ResumenGrupos() {
         </Alert>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         <Card>
           <CardDescription>Grupos</CardDescription>
           <p className="font-display text-3xl font-bold">{resumen.grupos}</p>
@@ -108,15 +108,11 @@ export function ResumenGrupos() {
           <CardDescription>Integrantes</CardDescription>
           <p className="font-display text-3xl font-bold">{resumen.integrantes}</p>
         </Card>
-        <Card>
+        <Card className="col-span-2 md:col-span-1">
           <CardDescription>Asistencia (4 semanas)</CardDescription>
           <p className="font-display text-3xl font-bold">
             {resumen.asistencia_pct === null ? 'Sin datos' : `${resumen.asistencia_pct}%`}
           </p>
-        </Card>
-        <Card>
-          <CardDescription>Avisos</CardDescription>
-          <p className="font-display text-3xl font-bold">{resumen.alertas}</p>
         </Card>
       </div>
 
@@ -140,7 +136,7 @@ export function ResumenGrupos() {
           })}
         </div>
       ) : grupos.length > 0 ? (
-        <Alert tone="success">Todo en orden: no hay avisos pendientes.</Alert>
+        <Alert tone="success">Todo en orden: no hay alertas.</Alert>
       ) : null}
 
       {grupos.length > 0 ? (
@@ -189,9 +185,9 @@ export function ResumenGrupos() {
                 ) : null}
                 {g.ofrendas ? (
                   <>
-                    <Badge tone="neutral">Avalado en 30 días: {dinero(g.ofrendas.avalado_30_dias)}</Badge>
+                    <Badge tone="neutral">Confirmado en 30 días: {dinero(g.ofrendas.avalado_30_dias)}</Badge>
                     {g.ofrendas.pendientes ? (
-                      <Badge tone="warning">{g.ofrendas.pendientes} por avalar</Badge>
+                      <Badge tone="warning">{g.ofrendas.pendientes} por confirmar</Badge>
                     ) : null}
                     {g.ofrendas.con_diferencia ? (
                       <Badge tone="destructive">{g.ofrendas.con_diferencia} con diferencia</Badge>

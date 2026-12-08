@@ -55,6 +55,14 @@ describe('PersonasPage', () => {
     expect(screen.queryByRole('button', { name: 'Siguiente' })).toBeNull()
   })
 
+  it('filtra por procedencia', async () => {
+    const llamadas: string[] = []
+    montar(llamadas)
+    await screen.findAllByRole('link', { name: /Zoé/ })
+    fireEvent.change(screen.getByLabelText('Procedencia'), { target: { value: 'visitante' } })
+    await waitFor(() => expect(llamadas.some((u) => u.includes('procedencia=visitante'))).toBe(true))
+  })
+
   it('se puede ordenar al revés por persona', async () => {
     montar([])
     await screen.findAllByRole('link', { name: /Zoé/ })

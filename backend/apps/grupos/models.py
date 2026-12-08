@@ -218,11 +218,24 @@ class Ofrenda(models.Model):
         AVALADA = "avalada", "Avalada"
         DIFERENCIA = "diferencia", "Con diferencia"
 
+    class EstadoGrupo(models.TextChoices):
+        """En los grupos hay un paso más: la iglesia recuenta al recibir el sobre. «Recibida»
+        conserva el valor «avalada» para sumar junto con las de la iglesia."""
+
+        PENDIENTE = "pendiente", "Falta la segunda firma"
+        FIRMADA = "firmada", "Por recibir"
+        RECIBIDA = "avalada", "Recibida"
+        DIFERENCIA = "diferencia", "Con diferencia"
+
     reunion = models.ForeignKey(Reunion, on_delete=models.PROTECT, related_name="ofrendas")
     tipo = models.CharField(max_length=20, choices=Tipo.choices, default=Tipo.REGULAR)
     concepto = models.CharField(max_length=150, blank=True)
     monto = models.DecimalField("monto capturado", max_digits=10, decimal_places=2)
-    estado = models.CharField(max_length=20, choices=Estado.choices, default=Estado.PENDIENTE)
+    # Lo que contó quien la recibió en la iglesia: es la cifra que queda en finanzas
+    monto_recibido = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    estado = models.CharField(
+        max_length=20, choices=EstadoGrupo.choices, default=EstadoGrupo.PENDIENTE
+    )
     tipo_ofrenda = models.ForeignKey(
         TipoOfrenda, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
@@ -238,14 +251,20 @@ class Ofrenda(models.Model):
     def __str__(self):
         return f"{self.reunion} · {self.get_tipo_display()} · {self.monto}"
 
+    @property
+    def monto_final(self):
+        return self.monto if self.monto_recibido is None else self.monto_recibido
+
 
 class OfrendaMovimiento(models.Model):
-    """Historial de captura, corrección y aval. Solo se agregan filas."""
+    """Historial de captura, corrección, segunda firma (aval) y recepción. Solo se agregan
+    filas."""
 
     class Tipo(models.TextChoices):
         CAPTURA = "captura", "Captura"
         CORRECCION = "correccion", "Corrección"
         AVAL = "aval", "Aval"
+        RECEPCION = "recepcion", "Recepción en la iglesia"
 
     ofrenda = models.ForeignKey(Ofrenda, on_delete=models.CASCADE, related_name="movimientos")
     tipo = models.CharField(max_length=20, choices=Tipo.choices)

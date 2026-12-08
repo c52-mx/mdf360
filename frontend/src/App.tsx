@@ -124,8 +124,9 @@ function PrivateLayout() {
       onLogout={() => void logout().then(() => navigate('/login', { replace: true }))}
     >
       <SyncBanner />
-      <AvisoPendiente />
-      <Outlet />
+      <AvisoPendiente>
+        <Outlet />
+      </AvisoPendiente>
     </AppShell>
   )
 }

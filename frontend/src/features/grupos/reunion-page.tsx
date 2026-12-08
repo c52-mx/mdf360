@@ -1,9 +1,10 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
-import { Alert, Button, Card, CardDescription, CardTitle, PageHeader } from '@/design-system'
+import { Alert, Button, PageHeader } from '@/design-system'
 import { useAuth } from '@/features/auth/use-auth'
 import { api } from '@/lib/api'
 import { esErrorDeRed, pendientes } from '@/lib/outbox'
+import { EstudioCard } from './estudio-card'
 import { ListaAsistencia, type ResultadoGuardado } from './lista-asistencia'
 import { PeticionesPanel } from '@/features/peticiones/peticiones-panel'
 import { OfrendasReunion } from './ofrendas'
@@ -63,37 +64,7 @@ function Reunion({ reunion }: { reunion: ReunionDetalle }) {
         }
       />
 
-      <Card className="flex flex-col gap-3">
-        <CardTitle>Estudio de la semana</CardTitle>
-        {e ? (
-          <>
-            <p className="font-bold">{e.titulo}</p>
-            {e.audio ? (
-              <audio controls preload="none" src={e.audio} className="w-full">
-                Tu navegador no puede reproducir el audio.
-              </audio>
-            ) : null}
-            <div className="flex flex-wrap gap-3">
-              {e.pdf_adultos ? (
-                <Button asChild variant="outline">
-                  <a href={e.pdf_adultos} target="_blank" rel="noreferrer">
-                    PDF adultos
-                  </a>
-                </Button>
-              ) : null}
-              {e.pdf_ninos ? (
-                <Button asChild variant="outline">
-                  <a href={e.pdf_ninos} target="_blank" rel="noreferrer">
-                    PDF niños
-                  </a>
-                </Button>
-              ) : null}
-            </div>
-          </>
-        ) : (
-          <CardDescription>Todavía no se ha publicado el estudio de esta semana.</CardDescription>
-        )}
-      </Card>
+      <EstudioCard estudio={e} />
 
       <ListaAsistencia
         personas={reunion.personas}
