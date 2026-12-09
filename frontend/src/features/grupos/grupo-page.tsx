@@ -268,6 +268,7 @@ export function GrupoPage() {
           .filter(Boolean)
           .join(' · ')}
         module="grupos"
+        destacado
         actions={
           g.puede_capturar && !g.suspendido ? (
             hoyEsDiaDelGrupo ? (

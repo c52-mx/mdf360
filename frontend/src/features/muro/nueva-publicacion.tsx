@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { PenLine } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Alert, Button, Card, CardTitle, CheckboxField, TextareaField } from '@/design-system'
 import { api, apiForm } from '@/lib/api'
@@ -11,9 +12,11 @@ const clave = (d: Destino) => `${d.tipo}:${d.id}`
 /**
  * Compositor del muro. Solo aparece si la persona puede publicar en alguna audiencia; el servidor
  * vuelve a comprobarlo al publicar. Se elige a quién va dirigida (una o varias).
+ * Arranca cerrado en un botón para que lo primero que se vea sean las publicaciones.
  */
 export function NuevaPublicacion({ audiencia }: { audiencia?: AudienciaFija }) {
   const queryClient = useQueryClient()
+  const [abierto, setAbierto] = useState(false)
   const [texto, setTexto] = useState('')
   const [elegidas, setElegidas] = useState<string[]>([])
   const [fotos, setFotos] = useState<File[]>([])
@@ -47,7 +50,9 @@ export function NuevaPublicacion({ audiencia }: { audiencia?: AudienciaFija }) {
       }
       return null
     },
-    onSuccess: () => {
+    onSuccess: (aviso) => {
+      // Con aviso (faltaron fotos) el formulario sigue abierto para que se pueda leer
+      if (!aviso) setAbierto(false)
       setTexto('')
       setElegidas([])
       setFotos([])
@@ -71,11 +76,26 @@ export function NuevaPublicacion({ audiencia }: { audiencia?: AudienciaFija }) {
     publicar.mutate()
   }
 
+  if (!abierto) {
+    return (
+      <Button variant="outline" className="w-full" onClick={() => setAbierto(true)}>
+        <PenLine aria-hidden className="size-5" />
+        Compartir algo
+      </Button>
+    )
+  }
+  // Cerrar no borra el borrador: al volver a abrir sigue lo que se había escrito
+  const cerrar = () => {
+    publicar.reset()
+    setAbierto(false)
+  }
+
   return (
     <Card>
       <form onSubmit={enviar} className="flex flex-col gap-3">
         <CardTitle>Publicar</CardTitle>
         <TextareaField
+          autoFocus
           label="¿Qué quieres compartir?"
           maxLength={2000}
           value={texto}
@@ -164,6 +184,9 @@ export function NuevaPublicacion({ audiencia }: { audiencia?: AudienciaFija }) {
           }
         >
           Publicar
+        </Button>
+        <Button type="button" variant="ghost" onClick={cerrar} disabled={publicar.isPending}>
+          Cancelar
         </Button>
       </form>
     </Card>

@@ -33,7 +33,7 @@ export function MuroFeed({
   if (muro.isError) return <Alert tone="destructive">No se pudo cargar el muro.</Alert>
   const vacio = muro.isSuccess && publicaciones.length === 0
   return (
-    <section aria-label="Muro" className="flex flex-col gap-3">
+    <section aria-label="Muro" className="flex w-full max-w-2xl flex-col gap-4">
       {vistaPrevia ? null : <NuevaPublicacion audiencia={audiencia} />}
       {vacio ? (
         <Card>
