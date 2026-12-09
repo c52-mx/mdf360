@@ -1,6 +1,15 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { Alert, Button, Card, CardDescription, CardTitle, Field, PageHeader } from '@/design-system'
+import {
+  Alert,
+  Button,
+  Card,
+  CardDescription,
+  CardTitle,
+  Field,
+  PageHeader,
+  FormGrid,
+} from '@/design-system'
 import { api } from '@/lib/api'
 import { AccesosCard } from './accesos-card'
 import { QrEnlacesCard } from './qr-enlaces-card'
@@ -47,7 +56,7 @@ export function InvitePage() {
         module="admin"
       />
       <Card>
-        <form onSubmit={onSubmit} className="flex max-w-md flex-col gap-4">
+        <FormGrid onSubmit={onSubmit}>
           <Field label="Nombre completo" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
           <Field
             label="Número de WhatsApp"
@@ -67,7 +76,7 @@ export function InvitePage() {
           <Button type="submit" disabled={invite.isPending}>
             Crear invitación
           </Button>
-        </form>
+        </FormGrid>
       </Card>
 
       {invite.data ? (

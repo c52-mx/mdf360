@@ -9,6 +9,7 @@ import {
   Field,
   FileButton,
   PageHeader,
+  FormGrid,
 } from '@/design-system'
 import { useCan } from '@/features/auth/use-auth'
 import { api, apiForm } from '@/lib/api'
@@ -63,7 +64,7 @@ export function EstudiosPage() {
 
       {puedeSubir ? (
         <Card>
-          <form onSubmit={onSubmit} className="grid max-w-xl grid-cols-1 gap-4">
+          <FormGrid onSubmit={onSubmit}>
             <CardTitle>Publicar o actualizar un estudio</CardTitle>
             <Field label="Título" value={titulo} onChange={(e) => setTitulo(e.target.value)} required />
             <Field
@@ -100,7 +101,7 @@ export function EstudiosPage() {
             <Button type="submit" disabled={subir.isPending}>
               {subir.isPending ? 'Subiendo…' : 'Guardar estudio'}
             </Button>
-          </form>
+          </FormGrid>
         </Card>
       ) : null}
 

@@ -1,4 +1,10 @@
-import { CheckboxField, Field, SelectField, TextareaField } from '@/design-system'
+import {
+  CheckboxField,
+  Field,
+  SelectField,
+  TextareaField,
+  FieldGrid,
+} from '@/design-system'
 import type { Campo, Valores } from './types'
 
 interface Props {
@@ -16,7 +22,7 @@ export function FormularioDinamico({ campos, valores, onChange, disabled }: Prop
   const cambiar = (clave: string, valor: string | boolean) => onChange({ ...valores, [clave]: valor })
 
   return (
-    <div className="flex flex-col gap-4">
+    <FieldGrid className="col-span-full">
       {campos
         .filter((c) => c.activo)
         .map((c) => {
@@ -72,6 +78,6 @@ export function FormularioDinamico({ campos, valores, onChange, disabled }: Prop
               )
           }
         })}
-    </div>
+    </FieldGrid>
   )
 }

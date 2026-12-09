@@ -1,9 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { PenLine } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { Alert, Button, Card, CardTitle, CheckboxField, TextareaField } from '@/design-system'
+import {
+  Alert,
+  Button,
+  Card,
+  CardTitle,
+  CheckboxField,
+  TextareaField,
+  AttachmentBar,
+  AudiencePicker,
+} from '@/design-system'
 import { api, apiForm } from '@/lib/api'
-import { cn } from '@/lib/cn'
 import { CLAVE_MURO } from './acciones-publicacion'
 import { MAX_FOTOS, type AudienciaFija, type Destino, type Publicacion } from './types'
 
@@ -67,9 +75,9 @@ export function NuevaPublicacion({ audiencia }: { audiencia?: AudienciaFija }) {
   )
   if (lista.length === 0) return null
 
-  const alternar = (d: Destino) =>
+  const alternar = (valor: string) =>
     setElegidas((actual) =>
-      actual.includes(clave(d)) ? actual.filter((c) => c !== clave(d)) : [...actual, clave(d)],
+      actual.includes(valor) ? actual.filter((c) => c !== valor) : [...actual, valor],
     )
   const enviar = (e: FormEvent) => {
     e.preventDefault()
@@ -102,51 +110,10 @@ export function NuevaPublicacion({ audiencia }: { audiencia?: AudienciaFija }) {
           onChange={(e) => setTexto(e.target.value)}
           hint={`${texto.length}/2000`}
         />
-        {audiencia ? (
-          <p className="text-sm text-muted-foreground">Se publicará en {lista[0].etiqueta}.</p>
-        ) : (
-          <fieldset className="flex flex-col gap-2">
-            <legend className="font-semibold">Dirigida a</legend>
-            <div className="flex flex-wrap gap-2">
-              {lista.map((d) => {
-                const activa = elegidas.includes(clave(d))
-                return (
-                  <button
-                    key={clave(d)}
-                    type="button"
-                    aria-pressed={activa}
-                    onClick={() => alternar(d)}
-                    className={cn(
-                      'presionable flex h-11 items-center rounded-full border px-4 text-sm font-semibold',
-                      activa
-                        ? 'border-primary bg-primary-soft text-primary'
-                        : 'border-border text-muted-foreground hover:bg-muted',
-                    )}
-                  >
-                    {d.etiqueta}
-                  </button>
-                )
-              })}
-            </div>
-          </fieldset>
-        )}
-        <div className="flex flex-col gap-2">
-          <label className="presionable flex h-11 w-fit cursor-pointer items-center rounded-full border border-border px-4 text-sm font-semibold text-muted-foreground hover:bg-muted">
-            Agregar fotos
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              className="sr-only"
-              onChange={(e) => {
-                // Copiar antes de limpiar: React puede aplicar el cambio de estado después
-                const nuevas = Array.from(e.target.files ?? [])
-                setFotos((actual) => [...actual, ...nuevas].slice(0, MAX_FOTOS))
-                e.target.value = ''
-              }}
-            />
-          </label>
-          {fotos.length > 0 ? (
+        <AttachmentBar
+          onFiles={(nuevas) => setFotos((actual) => [...actual, ...nuevas].slice(0, MAX_FOTOS))}
+        />
+        {fotos.length > 0 ? (
             <>
               <ul aria-label="Fotos elegidas" className="flex flex-col gap-1 text-sm">
                 {fotos.map((f, i) => (
@@ -170,8 +137,16 @@ export function NuevaPublicacion({ audiencia }: { audiencia?: AudienciaFija }) {
                 label="Confirmo que las personas que aparecen en las fotos (o sus tutores, si son menores de edad) aceptaron que se publiquen."
               />
             </>
-          ) : null}
-        </div>
+        ) : null}
+        {audiencia ? (
+          <p className="text-sm text-muted-foreground">Se publicará en {lista[0].etiqueta}.</p>
+        ) : (
+          <AudiencePicker
+            options={lista.map((d) => ({ value: clave(d), tipo: d.tipo, label: d.etiqueta }))}
+            selected={elegidas}
+            onToggle={alternar}
+          />
+        )}
         {publicar.error ? <Alert tone="destructive">{publicar.error.message}</Alert> : null}
         {publicar.data ? <Alert tone="warning">{publicar.data}</Alert> : null}
         <Button

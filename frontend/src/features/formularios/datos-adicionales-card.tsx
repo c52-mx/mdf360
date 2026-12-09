@@ -1,6 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Alert, Button, Card, CardDescription, CardTitle } from '@/design-system'
+import {
+  Alert,
+  Button,
+  Card,
+  CardDescription,
+  CardTitle,
+  FormGrid,
+} from '@/design-system'
 import { api } from '@/lib/api'
 import { CamposExtra } from './campos-extra'
 import type { Entidad, FormularioExtra, Respuestas } from './types'
@@ -60,8 +67,7 @@ function Formulario({
     <Card className="flex flex-col gap-4">
       <CardTitle>Datos adicionales</CardTitle>
       <CardDescription>Campos que la iglesia agregó a este formulario.</CardDescription>
-      <form
-        className="flex max-w-xl flex-col gap-4"
+      <FormGrid
         onSubmit={(e) => {
           e.preventDefault()
           guardar.mutate()
@@ -83,7 +89,7 @@ function Formulario({
             </Button>
           </div>
         ) : null}
-      </form>
+      </FormGrid>
     </Card>
   )
 }

@@ -76,7 +76,8 @@ los demás son contorno o fantasma. Al tocar, `scale(0.97)`.
 4. Audiencia como etiqueta `primary-soft`.
 5. Barra de reacciones (Me gusta, Amén, Me encanta) y comentarios, 44 px de alto.
 
-El formulario para publicar arranca cerrado en un botón de contorno, «Compartir algo», para que lo
+Al publicar, las fotos se agregan desde la barra «Añadir a tu publicación» y la audiencia se elige
+con grupos y ministerios agrupados, con buscador. El formulario para publicar arranca cerrado en un botón de contorno, «Compartir algo», para que lo
 primero que se vea sean las publicaciones.
 
 Lo fijado lleva una franja superior `accent-soft` con icono y la palabra «Fijada».
@@ -91,7 +92,9 @@ horizontal dentro de su caja, orden por columna. Cifras alineadas a la derecha.
 
 - Escala de espacio: 4, 8, 12, 16, 24, 32.
 - Celular: una columna, margen de 16 px, separación de 16 px entre tarjetas.
-- Escritorio: menú lateral de 16rem y contenido hasta 72rem. El muro no pasa de 40rem.
+- Escritorio: menú lateral claro de 16rem, con los tres espacios desplegables y la opción actual
+  marcada con una barra a la izquierda. Contenido hasta 72rem. El muro no pasa de 42rem.
+- Formularios: usan `FormGrid`, que reparte los campos en columnas según el ancho disponible.
 - Barra inferior de máximo 5 opciones; el resto en «Más».
 - Selector de espacio (Comunidad, Grupos, Administración) arriba, en pastillas de 44 px.
 

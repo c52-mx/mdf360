@@ -174,7 +174,7 @@ export function PermisosPage() {
         ) : null}
         {error ? <Alert tone="destructive">{error.message}</Alert> : null}
 
-        <Card className="grid max-w-3xl grid-cols-1 gap-4 md:grid-cols-2">
+        <Card className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field
             label="Nombre"
             value={borrador.nombre}

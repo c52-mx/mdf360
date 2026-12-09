@@ -1,6 +1,16 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { Alert, Button, Card, CardDescription, CardTitle, Field, PageHeader, ThemePicker } from '@/design-system'
+import {
+  Alert,
+  Button,
+  Card,
+  CardDescription,
+  CardTitle,
+  Field,
+  PageHeader,
+  ThemePicker,
+  FormGrid,
+} from '@/design-system'
 import { NotificacionesCard } from '@/features/notificaciones/notificaciones-card'
 import { api } from '@/lib/api'
 import { MisDatosCard } from './mis-datos-card'
@@ -52,7 +62,7 @@ export function AccountPage() {
       <NotificacionesCard />
 
       <Card>
-        <form onSubmit={onSubmit} className="flex max-w-md flex-col gap-4">
+        <FormGrid onSubmit={onSubmit}>
           <CardTitle>Cambiar mi número de WhatsApp</CardTitle>
           <Field
             label="Número nuevo"
@@ -74,7 +84,7 @@ export function AccountPage() {
           <Button type="submit" disabled={change.isPending}>
             Guardar número
           </Button>
-        </form>
+        </FormGrid>
       </Card>
     </div>
   )

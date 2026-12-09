@@ -1,6 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Alert, Button, Card, CardDescription, CardTitle, Field, PageHeader, TextareaField } from '@/design-system'
+import {
+  Alert,
+  Button,
+  Card,
+  CardDescription,
+  CardTitle,
+  Field,
+  PageHeader,
+  TextareaField,
+  FormGrid,
+} from '@/design-system'
 import { api } from '@/lib/api'
 import { useCan } from './use-auth'
 
@@ -52,8 +62,7 @@ export function AvisoPrivacidadPage() {
       </Card>
 
       <Card>
-        <form
-          className="flex max-w-3xl flex-col gap-4"
+        <FormGrid
           onSubmit={(e) => {
             e.preventDefault()
             publicar.mutate()
@@ -73,7 +82,7 @@ export function AvisoPrivacidadPage() {
               Publicar aviso
             </Button>
           </div>
-        </form>
+        </FormGrid>
       </Card>
     </div>
   )

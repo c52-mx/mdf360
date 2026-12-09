@@ -10,6 +10,7 @@ import {
   PageHeader,
   SelectField,
   Tabs,
+  FieldGrid,
 } from "@/design-system";
 import { CamposExtra } from "@/features/formularios/campos-extra";
 import { useFormularioExtra } from "@/features/formularios/datos-adicionales-card";
@@ -80,7 +81,7 @@ export function NuevaPersonaPage() {
         module="admin"
       />
       <Card>
-        <form onSubmit={onSubmit} className="flex max-w-xl flex-col gap-4">
+        <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <Tabs
             titulo="Datos del nuevo contacto"
             pestanas={[
@@ -88,7 +89,7 @@ export function NuevaPersonaPage() {
                 id: "basicos",
                 titulo: "Datos básicos",
                 contenido: (
-                  <div className="flex flex-col gap-4">
+                  <FieldGrid>
                     <Field
                       label="Nombre"
                       value={nombre}
@@ -116,7 +117,7 @@ export function NuevaPersonaPage() {
                       }
                       options={procedenciaOptions}
                     />
-                  </div>
+                  </FieldGrid>
                 ),
               },
               ...(formularioExtra.data?.campos.some((c) => c.activo)

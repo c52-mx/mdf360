@@ -10,6 +10,7 @@ import {
   CheckboxField,
   Field,
   FileButton,
+  FormGrid,
 } from '@/design-system'
 import { api, apiForm } from '@/lib/api'
 import { useAuth } from './use-auth'
@@ -124,7 +125,7 @@ function MisDatosForm({ p }: { p: Perfil }) {
       </div>
       {subirFoto.error ? <Alert tone="destructive">{subirFoto.error.message}</Alert> : null}
 
-      <form onSubmit={onSubmit} className="grid max-w-3xl grid-cols-1 gap-4 md:grid-cols-2">
+      <FormGrid onSubmit={onSubmit}>
         <Field label="Nombre(s)" value={texto('nombre')} onChange={(e) => poner('nombre', e.target.value)} required />
         <Field
           label="Apellido paterno"
@@ -170,7 +171,7 @@ function MisDatosForm({ p }: { p: Perfil }) {
           value={texto('devocional_personal')}
           onChange={(e) => poner('devocional_personal', e.target.value)}
         />
-        <div className="md:col-span-2">
+        <div className="col-span-full">
           <CheckboxField
             checked={form.oracion_familias}
             onChange={(e) => poner('oracion_familias', e.target.checked)}
@@ -178,7 +179,7 @@ function MisDatosForm({ p }: { p: Perfil }) {
           />
         </div>
         {form.oracion_familias ? (
-          <div className="md:col-span-2">
+          <div className="col-span-full">
             <Field
               label="Detalle de la oración de familias"
               value={texto('oracion_familias_detalle')}
@@ -186,7 +187,7 @@ function MisDatosForm({ p }: { p: Perfil }) {
             />
           </div>
         ) : null}
-        <div className="flex flex-col gap-3 md:col-span-2">
+        <div className="flex flex-col gap-3 col-span-full">
           {guardar.isSuccess ? <Alert tone="success">Tus datos se guardaron.</Alert> : null}
           {guardar.error ? <Alert tone="destructive">{guardar.error.message}</Alert> : null}
           <div>
@@ -195,7 +196,7 @@ function MisDatosForm({ p }: { p: Perfil }) {
             </Button>
           </div>
         </div>
-      </form>
+      </FormGrid>
     </Card>
   )
 }

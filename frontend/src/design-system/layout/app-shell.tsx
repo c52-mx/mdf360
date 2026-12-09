@@ -1,10 +1,10 @@
-import { Ellipsis, LogOut, PanelLeftClose, PanelLeftOpen, X, type LucideIcon } from 'lucide-react'
+import { ChevronDown, Ellipsis, LogOut, PanelLeftClose, PanelLeftOpen, X, type LucideIcon } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import type { ModuleKey } from './module'
 import { cn } from '@/lib/cn'
 
-/** Ícono del menú: siempre el glifo real; los módulos lo llevan en una pastilla con su color. */
+/** Ícono del menú: siempre el glifo real. */
 function NavIcon({ icon: Icon }: { icon: LucideIcon }) {
   return <Icon aria-hidden className="size-6 shrink-0 opacity-70" />
 }
@@ -23,6 +23,9 @@ export interface EspacioItem {
   to: string
   label: string
   activo: boolean
+  icon?: LucideIcon
+  /** Opciones del espacio, para desplegarlas en el menú lateral sin entrar en él. */
+  items?: NavItem[]
 }
 
 interface AppShellProps {
@@ -47,11 +50,77 @@ function agrupar(items: NavItem[]): { group?: string; items: NavItem[] }[] {
   return bloques
 }
 
-/** Selector de espacio: pastillas que caben en el ancho del celular y en el menú lateral. */
-function SelectorEspacio({ espacios, oscuro }: { espacios: EspacioItem[]; oscuro?: boolean }) {
+/** Rutas que tienen otras debajo: solo se marcan cuando se está exactamente en ellas. */
+const exacta = (to: string) => to === '/' || to === '/peticiones'
+
+/** Opciones del menú lateral, con sus categorías. La actual lleva color y una barra a la izquierda. */
+function ListaMenu({ items }: { items: NavItem[] }) {
+  return agrupar(items).map((bloque, i) => (
+    <div key={bloque.group ?? `bloque-${i}`} className="flex flex-col gap-1">
+      {bloque.group ? (
+        <p className="mt-3 px-3 text-sm font-semibold text-muted-foreground">{bloque.group}</p>
+      ) : null}
+      {bloque.items.map(({ to, label, icon: Icon }) => (
+        <NavLink
+          key={to}
+          to={to}
+          end={exacta(to)}
+          className={({ isActive }) =>
+            cn(
+              'presionable flex min-h-11 items-center gap-3 rounded-r-control border-l-4 px-3 font-medium',
+              isActive
+                ? 'border-primary bg-primary-soft font-semibold text-primary'
+                : 'border-transparent hover:bg-muted',
+            )
+          }
+        >
+          <NavIcon icon={Icon} />
+          {label}
+        </NavLink>
+      ))}
+    </div>
+  ))
+}
+
+/**
+ * Menú lateral por espacios: cada uno se despliega con sus opciones. Abre solo el actual; los
+ * demás se abren con un toque, sin cambiar de pantalla.
+ */
+function MenuEspacios({ espacios, nav }: { espacios: EspacioItem[]; nav: NavItem[] }) {
+  const [abiertos, setAbiertos] = useState<Record<string, boolean>>({})
+  return espacios.map((e) => {
+    const abierto = abiertos[e.label] ?? e.activo
+    const Icono = e.icon
+    return (
+      <div key={e.label} className="flex flex-col gap-1 border-b border-border pb-2">
+        <button
+          type="button"
+          aria-expanded={abierto}
+          onClick={() => setAbiertos((a) => ({ ...a, [e.label]: !abierto }))}
+          className={cn(
+            'presionable flex h-12 items-center gap-3 rounded-control px-3 text-left font-semibold hover:bg-muted',
+            e.activo && 'text-primary',
+          )}
+        >
+          {Icono ? <NavIcon icon={Icono} /> : null}
+          {e.label}
+          <ChevronDown aria-hidden className={cn('ml-auto size-5 shrink-0', abierto && 'rotate-180')} />
+        </button>
+        {abierto ? (
+          <div className="flex flex-col gap-1 pl-3">
+            <ListaMenu items={e.activo ? nav : (e.items ?? [])} />
+          </div>
+        ) : null}
+      </div>
+    )
+  })
+}
+
+/** Selector de espacio del celular: pastillas que se reparten el ancho. */
+function SelectorEspacio({ espacios }: { espacios: EspacioItem[] }) {
   if (espacios.length < 2) return null
   return (
-    <nav aria-label="Espacios" className={cn('flex gap-1', oscuro ? 'flex-col' : 'overflow-x-auto')}>
+    <nav aria-label="Espacios" className="flex gap-1 overflow-x-auto">
       {espacios.map((e) => (
         <Link
           key={e.label}
@@ -59,13 +128,8 @@ function SelectorEspacio({ espacios, oscuro }: { espacios: EspacioItem[]; oscuro
           aria-current={e.activo ? 'page' : undefined}
           className={cn(
             'presionable flex h-11 shrink-0 items-center rounded-full text-sm font-medium',
-            // En el celular las pastillas se reparten el ancho; en el menú lateral van apiladas
-            oscuro ? 'px-4' : 'grow justify-center px-2',
-            e.activo
-              ? 'bg-primary text-primary-foreground'
-              : oscuro
-                ? 'text-background/80 hover:bg-muted-foreground/25'
-                : 'text-muted-foreground hover:bg-muted',
+            'grow justify-center px-2',
+            e.activo ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted',
           )}
         >
           {e.label}
@@ -141,42 +205,15 @@ export function AppShell({ nav, espacios, children, userName, onLogout }: AppShe
       {!oculto ? (
         <aside
           id="menu-lateral"
-          className="hidden w-64 shrink-0 flex-col gap-1 bg-foreground p-4 text-background md:flex"
+          className="hidden w-64 shrink-0 flex-col gap-2 border-r border-border bg-card p-3 md:flex"
         >
-          <div className="mb-4 rounded-card bg-card p-3">
-            <img src="/logo.png" alt="Mundo de Fe México" className="h-auto w-full" />
-          </div>
-          {espacios ? (
-            <div className="mb-2 flex flex-col">
-              <SelectorEspacio espacios={espacios} oscuro />
-            </div>
-          ) : null}
-          <nav aria-label="Principal" className="flex flex-col gap-1">
-            {agrupar(nav).map((bloque, i) => (
-              <div key={bloque.group ?? `bloque-${i}`} className="flex flex-col gap-1">
-                {bloque.group ? (
-                  <p className="mt-4 px-3 text-sm font-medium text-background/60">
-                    {bloque.group}
-                  </p>
-                ) : null}
-                {bloque.items.map(({ to, label, icon: Icon }) => (
-                  <NavLink
-                    key={to}
-                    to={to}
-                    end={to === '/'}
-                    className={({ isActive }) =>
-                      cn(
-                        'presionable flex h-12 items-center gap-3 rounded-control px-3 font-medium',
-                        isActive ? 'bg-muted-foreground/40' : 'hover:bg-muted-foreground/25',
-                      )
-                    }
-                  >
-                    <NavIcon icon={Icon} />
-                    {label}
-                  </NavLink>
-                ))}
-              </div>
-            ))}
+          <img src="/logo.png" alt="Mundo de Fe México" className="mb-3 h-auto w-full px-2" />
+          <nav aria-label="Principal" className="flex flex-col gap-2">
+            {espacios && espacios.length > 1 ? (
+              <MenuEspacios espacios={espacios} nav={nav} />
+            ) : (
+              <ListaMenu items={nav} />
+            )}
           </nav>
         </aside>
       ) : null}
@@ -222,10 +259,10 @@ export function AppShell({ nav, espacios, children, userName, onLogout }: AppShe
 
       <nav
         aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 flex border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {principales.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => claseBarra(isActive)}>
+          <NavLink key={to} to={to} end={exacta(to)} className={({ isActive }) => claseBarra(isActive)}>
             <Icon aria-hidden className="size-6" />
             {label}
           </NavLink>
@@ -277,7 +314,7 @@ export function AppShell({ nav, espacios, children, userName, onLogout }: AppShe
                   <NavLink
                     key={to}
                     to={to}
-                    end={to === '/'}
+                    end={exacta(to)}
                     onClick={cerrarMas}
                     className={({ isActive }) =>
                       cn(

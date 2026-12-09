@@ -1,5 +1,8 @@
 // Punto de entrada único del sistema de diseño. Las pantallas importan solo desde aquí.
 export { Alert } from './ui/alert'
+export { AttachmentBar } from './ui/attachment-bar'
+export { AudiencePicker, type AudienceOption } from './ui/audience-picker'
+export { FieldGrid, FormGrid } from './ui/form-grid'
 export { Avatar } from './ui/avatar'
 export { Badge } from './ui/badge'
 export { Button } from './ui/button'
