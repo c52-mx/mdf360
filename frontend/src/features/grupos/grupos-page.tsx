@@ -13,6 +13,7 @@ import {
   PageHeader,
   SelectField,
   type DataColumn,
+  FormGrid,
 } from '@/design-system'
 import { useCan } from '@/features/auth/use-auth'
 import { api } from '@/lib/api'
@@ -163,7 +164,7 @@ export function GruposPage() {
 
       {creando ? (
         <Card>
-          <form onSubmit={onSubmit} className="grid max-w-xl grid-cols-1 gap-4">
+          <FormGrid onSubmit={onSubmit}>
             <CardTitle>Nuevo grupo</CardTitle>
             <Field label="Nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
             <SelectField
@@ -215,7 +216,7 @@ export function GruposPage() {
             <Button type="submit" disabled={crear.isPending}>
               Guardar grupo
             </Button>
-          </form>
+          </FormGrid>
         </Card>
       ) : null}
 

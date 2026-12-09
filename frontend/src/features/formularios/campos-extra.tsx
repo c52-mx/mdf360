@@ -1,6 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { CheckboxField, Field, SelectField, TextareaField } from '@/design-system'
+import {
+  CheckboxField,
+  Field,
+  SelectField,
+  TextareaField,
+  FieldGrid,
+} from '@/design-system'
 import { api } from '@/lib/api'
 import type { CampoExtra, Objetivo, Respuestas } from './types'
 
@@ -19,7 +25,7 @@ export function CamposExtra({ campos, valores, etiquetas = {}, onChange, disable
     onChange({ ...valores, [clave]: valor })
 
   return (
-    <div className="flex flex-col gap-4">
+    <FieldGrid className="col-span-full">
       {campos
         .filter((c) => c.activo)
         .map((c) => {
@@ -105,7 +111,7 @@ export function CamposExtra({ campos, valores, etiquetas = {}, onChange, disable
               )
           }
         })}
-    </div>
+    </FieldGrid>
   )
 }
 

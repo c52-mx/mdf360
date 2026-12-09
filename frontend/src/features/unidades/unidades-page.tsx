@@ -11,6 +11,7 @@ import {
   CardTitle,
   Field,
   PageHeader,
+  FormGrid,
 } from '@/design-system'
 import { useCan } from '@/features/auth/use-auth'
 import { api } from '@/lib/api'
@@ -61,7 +62,7 @@ export function UnidadesPage() {
 
       {creando ? (
         <Card>
-          <form onSubmit={onSubmit} className="grid max-w-xl grid-cols-1 gap-4">
+          <FormGrid onSubmit={onSubmit}>
             <CardTitle>Nuevo ministerio</CardTitle>
             <Field label="Nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
             <Field
@@ -73,7 +74,7 @@ export function UnidadesPage() {
             <Button type="submit" disabled={crear.isPending || !nombre.trim()}>
               Guardar ministerio
             </Button>
-          </form>
+          </FormGrid>
         </Card>
       ) : null}
 

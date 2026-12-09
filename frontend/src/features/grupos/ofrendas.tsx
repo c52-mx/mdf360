@@ -9,6 +9,7 @@ import {
   CardTitle,
   Field,
   SelectField,
+  FormGrid,
 } from '@/design-system'
 import { api } from '@/lib/api'
 import type { TiposRespuesta } from './ofrendas-types'
@@ -275,7 +276,7 @@ export function OfrendasReunion({ reunionId, titulo = 'Ofrendas' }: { reunionId:
       </ul>
 
       {puedeCapturar ? (
-        <form onSubmit={onCapturar} className="grid max-w-md grid-cols-1 gap-4">
+        <FormGrid onSubmit={onCapturar}>
           <CardTitle>Capturar ofrenda</CardTitle>
           <SelectField
             label="Tipo"
@@ -298,7 +299,7 @@ export function OfrendasReunion({ reunionId, titulo = 'Ofrendas' }: { reunionId:
             Guardar ofrenda
           </Button>
           <CardDescription>El Líder, el Respaldo o el Secretario la contará y firmará con su PIN, en la sección Ofrendas.</CardDescription>
-        </form>
+        </FormGrid>
       ) : null}
     </Card>
   )

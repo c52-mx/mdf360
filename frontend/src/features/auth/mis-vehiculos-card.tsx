@@ -9,6 +9,7 @@ import {
   ConfirmButton,
   Field,
   SelectField,
+  FormGrid,
 } from '@/design-system'
 import { api } from '@/lib/api'
 
@@ -127,9 +128,8 @@ export function MisVehiculosCard() {
       </ul>
       {quitar.error ? <Alert tone="destructive">{quitar.error.message}</Alert> : null}
 
-      <form onSubmit={onSubmit} className="grid max-w-3xl grid-cols-1 gap-4 md:grid-cols-2">
+      <FormGrid onSubmit={onSubmit}>
         <CardTitle>{editando === null ? 'Agregar un vehículo' : 'Editar vehículo'}</CardTitle>
-        <span className="hidden md:block" />
         <SelectField label="Tipo" value={form.tipo} onChange={(e) => poner('tipo', e.target.value)} options={TIPOS} />
         <Field label="Marca" value={form.marca} onChange={(e) => poner('marca', e.target.value)} />
         <Field label="Modelo" value={form.modelo} onChange={(e) => poner('modelo', e.target.value)} />
@@ -141,7 +141,7 @@ export function MisVehiculosCard() {
         />
         <Field label="Color" value={form.color} onChange={(e) => poner('color', e.target.value)} />
         <Field label="Placas" value={form.placas} onChange={(e) => poner('placas', e.target.value)} />
-        <div className="flex flex-col gap-3 md:col-span-2">
+        <div className="flex flex-col gap-3 col-span-full">
           {guardar.error ? <Alert tone="destructive">{guardar.error.message}</Alert> : null}
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={guardar.isPending}>
@@ -154,7 +154,7 @@ export function MisVehiculosCard() {
             ) : null}
           </div>
         </div>
-      </form>
+      </FormGrid>
     </Card>
   )
 }

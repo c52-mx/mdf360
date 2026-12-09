@@ -15,6 +15,7 @@ import {
   SelectField,
   Tabs,
   useToast,
+  FormGrid,
 } from '@/design-system'
 import { opcionesDeRol, useRolesEquipo } from '@/features/equipos/use-roles-equipo'
 import { MuroFeed } from '@/features/muro/muro-feed'
@@ -144,7 +145,7 @@ export function UnidadPage() {
 
       {u.puede_gestionar ? (
         <Card>
-          <form onSubmit={onSubmit} className="grid max-w-xl grid-cols-1 gap-4">
+          <FormGrid onSubmit={onSubmit}>
             <CardTitle>Agregar una persona</CardTitle>
             <CardDescription>
               Si el número ya está registrado, se vincula a la misma persona sin duplicarla.
@@ -167,7 +168,7 @@ export function UnidadPage() {
             <Button type="submit" disabled={agregar.isPending}>
               Agregar
             </Button>
-          </form>
+          </FormGrid>
         </Card>
       ) : null}
 
@@ -193,12 +194,12 @@ export function UnidadPage() {
             ) : null}
           </div>
           {editando ? (
-            <form
+            <FormGrid
               onSubmit={(e) => {
                 e.preventDefault()
                 guardar.mutate()
               }}
-              className="grid max-w-xl grid-cols-1 gap-4"
+              
             >
               <Field label="Nombre" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} required />
               <Field
@@ -215,7 +216,7 @@ export function UnidadPage() {
                   Cancelar
                 </Button>
               </div>
-            </form>
+            </FormGrid>
           ) : (
             <CardDescription>{u.descripcion || 'Sin descripción.'}</CardDescription>
           )}

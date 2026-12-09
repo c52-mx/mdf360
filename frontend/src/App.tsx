@@ -4,6 +4,8 @@ import {
   Coins,
   HandHeart,
   Home,
+  LayoutDashboard,
+  MessagesSquare,
   FileText,
   KeyRound,
   Palette,
@@ -86,26 +88,26 @@ function PrivateLayout() {
         : []),
       ...mixtas.map((m) => ({ ...m, group: 'Operación' })),
       ...(can('roles.gestionar')
-        ? [{ to: '/roles', label: 'Roles', icon: ShieldCheck, module: 'admin' as const, group: 'Administración' }]
+        ? [{ to: '/roles', label: 'Roles', icon: ShieldCheck, module: 'admin' as const, group: 'Sistema' }]
         : []),
       ...(can('roles.administrar')
-        ? [{ to: '/permisos', label: 'Permisos', icon: KeyRound, module: 'admin' as const, group: 'Administración' }]
+        ? [{ to: '/permisos', label: 'Permisos', icon: KeyRound, module: 'admin' as const, group: 'Sistema' }]
         : []),
       ...(can('formularios.gestionar')
-        ? [{ to: '/formularios', label: 'Formularios', icon: ClipboardList, module: 'admin' as const, group: 'Administración' }]
+        ? [{ to: '/formularios', label: 'Formularios', icon: ClipboardList, module: 'admin' as const, group: 'Sistema' }]
         : []),
       ...(can('config.gestionar')
-        ? [{ to: '/aviso-privacidad', label: 'Aviso de privacidad', icon: FileText, module: 'admin' as const, group: 'Administración' }]
+        ? [{ to: '/aviso-privacidad', label: 'Aviso de privacidad', icon: FileText, module: 'admin' as const, group: 'Sistema' }]
         : []),
       ...(can('bitacora.ver')
-        ? [{ to: '/bitacora', label: 'Bitácora', icon: ScrollText, module: 'admin' as const, group: 'Administración' }]
+        ? [{ to: '/bitacora', label: 'Bitácora', icon: ScrollText, module: 'admin' as const, group: 'Sistema' }]
         : []),
       ...(can('config.gestionar')
-        ? [{ to: '/configuracion', label: 'Configuración', icon: Settings, module: 'admin' as const, group: 'Administración' }]
+        ? [{ to: '/configuracion', label: 'Configuración', icon: Settings, module: 'admin' as const, group: 'Sistema' }]
         : []),
       // Catálogo interno del sistema de diseño: solo para quien administra el sistema
       ...(can('config.gestionar')
-        ? [{ to: '/diseno', label: 'Diseño', icon: Palette, group: 'Administración' }]
+        ? [{ to: '/diseno', label: 'Diseño', icon: Palette, group: 'Sistema' }]
         : []),
     ],
   }
@@ -113,6 +115,8 @@ function PrivateLayout() {
     to: (e === 'admin' ? navPorEspacio.admin[0]?.to : undefined) ?? ESPACIOS[e].inicio,
     label: ESPACIOS[e].etiqueta,
     activo: e === actual,
+    icon: { comunidad: MessagesSquare, grupos: UsersRound, admin: LayoutDashboard }[e],
+    items: navPorEspacio[e],
   }))
   // Quien no administra nada no entra a las pantallas de Administración
   if (actual === 'admin' && !administra) return <Navigate to="/" replace />

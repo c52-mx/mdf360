@@ -9,6 +9,7 @@ import {
   CardTitle,
   CheckboxField,
   SelectField,
+  FormGrid,
 } from '@/design-system'
 import { api } from '@/lib/api'
 import { FormularioDinamico } from './formulario-dinamico'
@@ -183,7 +184,7 @@ export function PeticionesPanel({ origenTipo, origenId, referenciaId, puedeRegis
       {estado.error ? <Alert tone="destructive">{estado.error.message}</Alert> : null}
 
       {puedeRegistrar && formulario.data ? (
-        <form onSubmit={onSubmit} className="flex max-w-xl flex-col gap-4">
+        <FormGrid onSubmit={onSubmit}>
           <CardTitle>Registrar una petición</CardTitle>
           <FormularioDinamico
             campos={formulario.data.campos}
@@ -227,7 +228,7 @@ export function PeticionesPanel({ origenTipo, origenId, referenciaId, puedeRegis
           <CardDescription>
             Es confidencial: solo la ven quienes corresponden según el alcance y se borra automáticamente.
           </CardDescription>
-        </form>
+        </FormGrid>
       ) : null}
     </Card>
   )
