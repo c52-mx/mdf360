@@ -7,12 +7,19 @@ interface PageHeaderProps {
   description?: string
   module?: ModuleKey
   actions?: ReactNode
+  /** Encabezado en tarjeta con tinte verde, para la página de un grupo. */
+  destacado?: boolean
 }
 
 /** Encabezado estándar de cada pantalla: título, descripción, color del módulo y acciones. */
-export function PageHeader({ title, description, module, actions }: PageHeaderProps) {
+export function PageHeader({ title, description, module, actions, destacado }: PageHeaderProps) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3">
+    <header
+      className={cn(
+        'flex flex-wrap items-center justify-between gap-3',
+        destacado && 'rounded-card bg-module-grupos-soft p-4',
+      )}
+    >
       <div className="flex items-center gap-3">
         {module ? <span aria-hidden className={cn('size-3 rounded-full', moduleBg[module])} /> : null}
         <div>

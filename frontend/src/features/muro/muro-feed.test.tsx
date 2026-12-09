@@ -75,7 +75,7 @@ describe('MuroFeed', () => {
       </QueryClientProvider>,
     )
     expect(await screen.findByText('Cena navideña para servidores')).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /Fijar|Eliminar|Editar|Publicar/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Fijar|Eliminar|Editar|Publicar|Compartir algo/ })).toBeNull()
     expect(llamadas).not.toContain('/api/muro/destinos/') // el compositor ni se monta
   })
 
@@ -177,6 +177,7 @@ describe('MuroFeed', () => {
       }),
     )
     montar()
+    fireEvent.click(await screen.findByRole('button', { name: 'Compartir algo' }))
     const boton = await screen.findByRole('button', { name: 'Publicar' })
     fireEvent.change(screen.getByLabelText('¿Qué quieres compartir?'), {
       target: { value: 'Cena navideña' },
@@ -197,6 +198,8 @@ describe('MuroFeed', () => {
         }),
       ),
     )
+    // ya publicado, el formulario se vuelve a cerrar
+    expect(await screen.findByRole('button', { name: 'Compartir algo' })).toBeTruthy()
   })
 
   it('quien no puede publicar no ve el compositor y puede reportar lo ajeno', async () => {
@@ -217,7 +220,7 @@ describe('MuroFeed', () => {
     )
     montar()
     await screen.findByText('Cena navideña para servidores')
-    expect(screen.queryByText('¿Qué quieres compartir?')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Compartir algo' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Eliminar' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Reportar' }))
     fireEvent.change(screen.getByLabelText('¿Por qué la reportas? (opcional)'), {
@@ -312,6 +315,7 @@ describe('MuroFeed', () => {
       }),
     )
     montar()
+    fireEvent.click(await screen.findByRole('button', { name: 'Compartir algo' }))
     const boton = (await screen.findByRole('button', { name: 'Publicar' })) as HTMLButtonElement
     fireEvent.change(screen.getByLabelText('¿Qué quieres compartir?'), {
       target: { value: 'Convivio' },
@@ -347,6 +351,7 @@ describe('MuroFeed', () => {
       }),
     )
     montar()
+    fireEvent.click(await screen.findByRole('button', { name: 'Compartir algo' }))
     const texto = await screen.findByLabelText('¿Qué quieres compartir?')
     fireEvent.change(texto, { target: { value: 'Con foto' } })
     fireEvent.click(screen.getByRole('button', { name: 'Toda la iglesia' }))
@@ -372,6 +377,7 @@ describe('MuroFeed', () => {
       ),
     )
     montar()
+    fireEvent.click(await screen.findByRole('button', { name: 'Compartir algo' }))
     const campo = (await screen.findByLabelText('Agregar fotos')) as HTMLInputElement
     // Como en el navegador: `files` es una lista viva que se vacía al limpiar el campo
     const lista: File[] = []
@@ -421,6 +427,7 @@ describe('MuroFeed', () => {
         <MuroFeed audiencia={{ tipo: 'unidad', id: 4 }} />
       </QueryClientProvider>,
     )
+    fireEvent.click(await screen.findByRole('button', { name: 'Compartir algo' }))
     expect(await screen.findByText('Se publicará en Cafetería.')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Toda la iglesia' })).toBeNull()
     expect(urls).toContain('/api/muro/?audiencia_tipo=unidad&audiencia_id=4')

@@ -10,13 +10,13 @@
   --font-display: 'Montserrat', system-ui, sans-serif;
 
   /* Superficies y texto */
-  --color-background: #f7f8fa;
+  --color-background: #faf6f0;
   --color-foreground: #201e1f;
   --color-card: #ffffff;
   --color-card-foreground: #201e1f;
-  --color-muted: #ece8ed;
+  --color-muted: #f1ebe3;
   --color-muted-foreground: #5b5560;
-  --color-border: #d9d4da;
+  --color-border: #e6ded3;
   --color-ring: #884088;
 
   /* Marca */
@@ -39,11 +39,12 @@
 
   /* Un color por módulo */
   --color-module-grupos: #00a850;
+  --color-module-grupos-soft: #e6f5ec;
   --color-module-cursos: #3090d0;
   --color-module-kids: #f08020;
   --color-module-admin: #884088;
 
-  --radius-card: 0.75rem;
+  --radius-card: 1rem;
   --radius-control: 0.75rem;
 }
 

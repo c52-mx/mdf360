@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardDescription, CardTitle, Field, PageHeader, Tabs } from '@/design-system'
+import { Badge, Button, Card, CardDescription, CardTitle, Field, PageHeader, PinnedStrip, PostHeader, Tabs } from '@/design-system'
 
 /** Catálogo vivo del sistema de diseño: así se ve cada componente. Ruta: /diseno */
 export function DesignPage() {
@@ -53,6 +53,14 @@ export function DesignPage() {
             { id: 'tres', titulo: 'Notas', contenido: <CardDescription>Aquí van las notas.</CardDescription> },
           ]}
         />
+      </Card>
+
+      <Card className="overflow-hidden p-0">
+        <PinnedStrip />
+        <div className="flex flex-col gap-3 p-4">
+          <PostHeader name="Equipo Pastoral" meta="Publicación de ejemplo" />
+          <p>Así se ve una publicación fijada en el muro.</p>
+        </div>
       </Card>
 
       <Card>

@@ -1,7 +1,16 @@
 import { useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { MessageCircle, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { Alert, Badge, Button, Card, ConfirmButton, Field } from '@/design-system'
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  ConfirmButton,
+  Field,
+  PinnedStrip,
+  PostHeader,
+} from '@/design-system'
 import { api } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { Acciones, CLAVE_MURO, Edicion } from './acciones-publicacion'
@@ -137,27 +146,10 @@ export function PublicacionCard({
   })
 
   return (
-    <Card className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-bold">{p.autor}</span>
-        <span className="flex items-center gap-2 text-sm text-muted-foreground">
-          {p.fijada ? <Badge tone="primary">Fijada</Badge> : null}
-          {fecha(p.creada_en)}
-          {p.editada ? ' · editada' : ''}
-        </span>
-      </div>
-      <ul aria-label="Dirigida a" className="flex flex-wrap gap-1">
-        {p.audiencias.map((a) => (
-          <li key={`${a.tipo}-${a.id}`}>
-            <Badge tone="primary">{a.etiqueta}</Badge>
-          </li>
-        ))}
-      </ul>
-      {editando ? (
-        <Edicion publicacion={p} onTerminar={() => setEditando(false)} />
-      ) : (
-        <p className="whitespace-pre-line">{p.texto}</p>
-      )}
+    <Card className="overflow-hidden p-0">
+      {p.fijada ? <PinnedStrip /> : null}
+      <div className="flex flex-col gap-3 p-4">
+      <PostHeader name={p.autor} meta={`${fecha(p.creada_en)}${p.editada ? ' · editada' : ''}`} />
       {p.fotos.length > 0 ? (
         <div className={cn('grid gap-1', p.fotos.length === 1 ? 'grid-cols-1' : 'grid-cols-2')}>
           {p.fotos.map((id, i) => (
@@ -166,7 +158,7 @@ export function PublicacionCard({
                 src={`/api/muro/fotos/${id}/`}
                 alt={`Foto ${i + 1} de la publicación de ${p.autor}`}
                 loading="lazy"
-                className="max-h-96 w-full rounded-control object-cover"
+                className="aspect-4/3 w-full rounded-control object-cover"
               />
               {p.puede_quitar ? (
                 <ConfirmButton
@@ -183,6 +175,18 @@ export function PublicacionCard({
           ))}
         </div>
       ) : null}
+      {editando ? (
+        <Edicion publicacion={p} onTerminar={() => setEditando(false)} />
+      ) : (
+        <p className="whitespace-pre-line">{p.texto}</p>
+      )}
+      <ul aria-label="Dirigida a" className="flex flex-wrap gap-1">
+        {p.audiencias.map((a) => (
+          <li key={`${a.tipo}-${a.id}`}>
+            <Badge tone="primary">{a.etiqueta}</Badge>
+          </li>
+        ))}
+      </ul>
       <div className="flex flex-wrap items-center gap-1">
         {REACCIONES.map(({ tipo, icono, nombre }) => {
           const activa = p.mi_reaccion === tipo
@@ -222,6 +226,7 @@ export function PublicacionCard({
       {quitarFoto.error ? <Alert tone="destructive">{quitarFoto.error.message}</Alert> : null}
       {reaccionar.error ? <Alert tone="destructive">{reaccionar.error.message}</Alert> : null}
       {verComentarios ? <Comentarios publicacion={p} vistaPrevia={vistaPrevia} /> : null}
+      </div>
     </Card>
   )
 }
