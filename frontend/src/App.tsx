@@ -77,7 +77,7 @@ function PrivateLayout() {
       { to: '/cuenta', label: 'Mi cuenta', icon: UserCog },
     ],
     grupos: [
-      { to: '/grupos', label: 'Grupos', icon: UsersRound, module: 'grupos' },
+      { to: '/grupos', label: 'Mis grupos', icon: UsersRound, module: 'grupos' },
       { to: '/ministerios', label: 'Ministerios', icon: Building2, module: 'grupos' },
       { to: '/peticiones', label: 'Peticiones', icon: HandHeart, module: 'grupos' },
       ...(administra ? [] : mixtas),

@@ -89,7 +89,7 @@ export function UnidadesPage() {
               <CardTitle>{u.nombre}</CardTitle>
               {u.descripcion ? <CardDescription>{u.descripcion}</CardDescription> : null}
               <CardDescription>
-                {u.integrantes} integrantes
+                {u.integrantes === 1 ? '1 integrante' : `${u.integrantes} integrantes`}
                 {u.encargados.length ? ` · Encargado: ${u.encargados.join(', ')}` : ''}
               </CardDescription>
               {u.mis_roles.length > 0 ? (

@@ -180,6 +180,7 @@ export function NuevaPersonaPage() {
           <Button
             type="submit"
             size="lg"
+            className="md:w-fit md:min-w-64"
             disabled={crear.isPending || !aceptaDatos}
           >
             {crear.isPending ? "Guardando…" : "Guardar contacto"}
