@@ -164,7 +164,7 @@ export function ResumenGrupos() {
                     </Link>
                   </CardTitle>
                   <CardDescription>
-                    {g.integrantes} integrantes ·{' '}
+                    {g.integrantes === 1 ? '1 integrante' : `${g.integrantes} integrantes`} ·{' '}
                     {g.ultima_reunion
                       ? `última reunión ${corta(g.ultima_reunion)}`
                       : 'sin reuniones recientes'}

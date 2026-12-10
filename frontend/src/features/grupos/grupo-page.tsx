@@ -385,7 +385,9 @@ export function GrupoPage() {
         summary={
           g.reuniones.length === 0
             ? 'Aún no hay reuniones registradas.'
-            : `${g.reuniones.length} reuniones recientes`
+            : g.reuniones.length === 1
+              ? '1 reunión reciente'
+              : `${g.reuniones.length} reuniones recientes`
         }
       >
         <DataTable

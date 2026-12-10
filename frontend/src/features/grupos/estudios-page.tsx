@@ -75,23 +75,25 @@ export function EstudiosPage() {
               onChange={(e) => setSemana(e.target.value)}
               required
             />
-            <div className="flex flex-wrap items-center gap-3">
-              <FileButton accept="application/pdf" onFile={setAdultos}>
-                PDF adultos
-              </FileButton>
-              <span className="text-muted-foreground">{adultos?.name ?? 'Sin archivo'}</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <FileButton accept="application/pdf" onFile={setNinos}>
-                PDF niños
-              </FileButton>
-              <span className="text-muted-foreground">{ninos?.name ?? 'Sin archivo'}</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <FileButton accept="audio/*" onFile={setAudio}>
-                Audio
-              </FileButton>
-              <span className="text-muted-foreground">{audio?.name ?? 'Sin archivo'}</span>
+            <div className="col-span-full flex flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <FileButton accept="application/pdf" onFile={setAdultos}>
+                  PDF adultos
+                </FileButton>
+                <span className="text-muted-foreground">{adultos?.name ?? 'Sin archivo'}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <FileButton accept="application/pdf" onFile={setNinos}>
+                  PDF niños
+                </FileButton>
+                <span className="text-muted-foreground">{ninos?.name ?? 'Sin archivo'}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <FileButton accept="audio/*" onFile={setAudio}>
+                  Audio
+                </FileButton>
+                <span className="text-muted-foreground">{audio?.name ?? 'Sin archivo'}</span>
+              </div>
             </div>
             <CardDescription>
               PDF hasta 15 MB y audio hasta 40 MB (mp3, m4a, aac, ogg, opus o wav).
