@@ -45,7 +45,12 @@ export function Tabs({ titulo, pestanas, inicial }: TabsProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="tablist" aria-label={titulo} className="flex gap-1 overflow-x-auto border-b-2 border-border">
+      {/* La línea va por dentro: si algo sobresale, el desplazamiento horizontal trae también uno vertical */}
+      <div
+        role="tablist"
+        aria-label={titulo}
+        className="flex gap-1 overflow-x-auto shadow-[inset_0_-2px_0_var(--color-border)]"
+      >
         {pestanas.map((p, i) => {
           const seleccionada = p.id === actual.id
           return (
@@ -63,7 +68,7 @@ export function Tabs({ titulo, pestanas, inicial }: TabsProps) {
               onClick={() => setActiva(p.id)}
               onKeyDown={(e) => mover(e, i)}
               className={cn(
-                '-mb-0.5 min-h-12 shrink-0 rounded-t-control border-b-4 px-4 font-bold',
+                'min-h-12 shrink-0 rounded-t-control border-b-4 px-4 font-bold',
                 seleccionada
                   ? 'border-primary text-primary'
                   : 'border-transparent text-muted-foreground hover:text-foreground',
